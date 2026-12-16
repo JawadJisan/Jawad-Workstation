@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* Design references hold Stitch class names that must not end up in our CSS. */
+@source not "../docs";
+
+/* Values are documented in docs/design/tokens.md. The site is dark only. */
+@theme {
+  --color-base: #0b191b;
+  --color-surface-lowest: #031012;
+  --color-surface-dim: #071517;
+  --color-surface-low: #101e20;
+  --color-surface: #142224;
+  --color-surface-high: #1e2c2e;
+
+  --color-signal: #5eff88;
+  --color-signal-soft: #90d797;
+  --color-on-signal: #003914;
+  --color-neuron: #7bd0ff;
+  --color-text: #d6e5e8;
+  --color-muted: #bbcbb8;
+  --color-faint: #869584;
+  --color-line: #3c4a3c;
+  --color-warn: #facc15;
+  --color-error: #ffb4ab;
+
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 64px;
+  --text-display-lg--letter-spacing: -1.2px;
+  --text-display-lg--font-weight: 300;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.6px;
+  --text-display-lg-mobile--font-weight: 300;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 500;
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--letter-spacing: -0.3px;
+  --text-headline-lg-mobile--font-weight: 500;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 500;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--font-weight: 600;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 26px;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 23px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.4px;
+  --text-label-lg--font-weight: 700;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.3px;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.5px;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 12px;
+
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: ease-out;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-cursor-blink: cursor-blink 1.05s steps(1, end) infinite;
+  --animate-reveal: reveal 520ms var(--ease-spring) both;
+
+  @keyframes cursor-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+
+/* next/font sets these variables on <html>, so they resolve at runtime. */
+@theme inline {
+  --font-display: var(--font-space-grotesk), sans-serif;
+  --font-body: var(--font-ubuntu), sans-serif;
+  --font-mono: var(--font-space-mono), monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-base font-body text-text antialiased;
+  }
+
+  ::selection {
+    @apply bg-signal text-on-signal;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-signal;
+  }
+}
+
+/* Thin vertical lines over cards and code panels. */
+@utility scanlines {
+  background-image: repeating-linear-gradient(
+    90deg,
+    --alpha(var(--color-signal) / 4%) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+/* Soft green light behind active or hovered cards. */
+@utility glow {
+  background: radial-gradient(
+    circle at 52% 48%,
+    --alpha(var(--color-signal) / 14%) 0%,
+    --alpha(var(--color-signal) / 5%) 46%,
+    transparent 78%
+  );
+}
+
+/* Bar that grows while an article is read. Browsers without scroll timelines hide it. */
+@utility reading-progress {
+  scale: 0 1;
+
+  @supports (animation-timeline: scroll()) {
+    animation: reading-progress linear both;
+    animation-timeline: scroll();
+  }
+}
+
+@keyframes reading-progress {
+  to {
+    scale: 1 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

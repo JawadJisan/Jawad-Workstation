@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Terminal CLI — neural_shell</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="w-full flex flex-col bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+    <!-- Terminal Window Titlebar -->
+    <div class="px-gutter-md py-gutter-sm bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-error" aria-hidden="true"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-signal-amber" aria-hidden="true"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+        <span class="font-label text-label-md text-on-surface-variant ml-gutter-sm">jawad@neural_shell — zsh</span>
+      </div>
+      <span class="font-label text-label-sm text-ethiack-green tabular-nums">TAB: complete • ↑↓: history</span>
+    </div>
+
+    <!-- Interactive Terminal Output & Prompt -->
+    <div class="p-gutter-lg flex flex-col gap-gutter-md bg-surface-container-lowest">
+      <div id="terminalOutput" class="font-label text-label-md text-on-surface-variant flex flex-col gap-gutter-sm min-h-52 max-h-64 overflow-y-auto">
+        <div><span class="text-ethiack-green">jawad@neural_shell:~$</span> <span class="text-on-surface">./boot.sh --theme=ethiack --ann=bg</span></div>
+        <div class="text-synapse-cyan">[ok] mounted 6 core modules across ML, security, systems, web</div>
+        <div class="text-on-surface-variant">[ok] background neural mesh synced to pointer &amp; CLI events</div>
+        <div class="text-ethiack-green">[ready] v1 public launch locked for 2026-12-31. try &#39;help&#39;, &#39;neofetch&#39;, or &#39;cat stack&#39;:</div>
+      </div>
+
+      <!-- Quick Synced Command Chips -->
+      <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs">
+        <button type="button" data-cmd="neofetch" class="cmd-chip px-gutter-sm py-gutter-xs bg-surface-container text-ethiack-green border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green transition-colors duration-state-change">neofetch</button>
+        <button type="button" data-cmd="cat stack" class="cmd-chip px-gutter-sm py-gutter-xs bg-surface-container text-synapse-cyan border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green transition-colors duration-state-change">cat stack</button>
+        <button type="button" data-cmd="cat experience" class="cmd-chip px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">cat experience</button>
+        <button type="button" data-cmd="ls modules" class="cmd-chip px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">ls modules</button>
+        <button type="button" data-cmd="tree" class="cmd-chip px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">tree</button>
+        <button type="button" data-cmd="help" class="cmd-chip px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">help</button>
+      </div>
+
+      <!-- Command Input -->
+      <form id="terminalForm" class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+        <label for="terminalInput" class="font-label text-label-md text-ethiack-green shrink-0">jawad@shell:~$</label>
+        <input id="terminalInput" type="text" autocomplete="off" placeholder="type command (neofetch, cat stack, tree, Tab to complete)..." class="w-full bg-surface-container-lowest border-0 focus:ring-0 p-0 font-label text-label-md text-on-surface placeholder:text-outline">
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('terminalForm');
+      const input = document.getElementById('terminalInput');
+      const output = document.getElementById('terminalOutput');
+      const chips = document.querySelectorAll('.cmd-chip');
+      const responses = {
+        help: '[commands] neofetch | whoami | ls modules | cat stack | cat experience | cat roadmap | tree | clear',
+        whoami: 'jawad // ml engineer, offensive security builder, systems architect.',
+        'ls modules': 'synapse_probe  packet_neuron  term_mux_ai  latent_guard  kernel_watch  workstream_graph',
+        'cat stack': 'ML & Neural (94%): PyTorch, GNNs, Spiking NNs, Adversarial ML\nOffsec & Kernel (92%): eBPF, AI Red-Teaming, Packet Telemetry\nSystems & CLI (90%): Rust, C/Go, Python, TypeScript, Linux',
+        'cat experience': '2025-NOW  ML & Security Systems Architect @ neural_shell\n2023-2025 Senior Applied ML & Systems @ Autonomous Threat Lab\n2021-2023 Security Tooling & Backend @ Core Infrastructure',
+        'cat roadmap': 'v1_public: 2026-12-31 [ACTIVE] -> command_dashboard: 2027-01 [QUEUED]',
+        tree: 'neural_shell/\n├── ~/index\n├── ~/modules (6)\n├── ~/logs (4)\n├── ~/stack (3 domains, 3 roles)\n└── ~/command_center [jan_2027]',
+        neofetch: 'OS: neural_shell v1.0.0-rc | HOST: jawad@offsec-ann | THEME: ethiack | MESH: interactive | V1_RELEASE: 2026-12-31'
+      };
+      const allCommands = Object.keys(responses).concat(['clear']);
+      const history = [];
+      let histIdx = -1;
+
+      function runCommand(raw) {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd) return;
+        history.unshift(raw.trim());
+        histIdx = -1;
+        if (cmd === 'clear') { output.innerHTML = ''; return; }
+        const cmdLine = document.createElement('div');
+        cmdLine.innerHTML = `<span class="text-ethiack-green">jawad@neural_shell:~$</span> <span class="text-on-surface"></span>`;
+        cmdLine.querySelector('span:last-child').textContent = raw;
+        output.appendChild(cmdLine);
+
+        const resLine = document.createElement('div');
+        resLine.className = 'whitespace-pre-wrap';
+        if (responses[cmd]) {
+          resLine.classList.add('text-synapse-cyan');
+          resLine.textContent = responses[cmd];
+        } else {
+          resLine.classList.add('text-error');
+          resLine.textContent = `zsh: command not found: ${cmd} (try 'help')`;
+        }
+        output.appendChild(resLine);
+        output.scrollTop = output.scrollHeight;
+      }
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' && histIdx + 1 < history.length) {
+          e.preventDefault(); input.value = history[++histIdx];
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (histIdx > 0) input.value = history[--histIdx];
+          else { histIdx = -1; input.value = ''; }
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          const val = input.value.toLowerCase();
+          const match = allCommands.find((c) => c.startsWith(val));
+          if (match) input.value = match;
+        }
+      });
+      form.addEventListener('submit', (e) => { e.preventDefault(); runCommand(input.value); input.value = ''; });
+      chips.forEach((chip) => chip.addEventListener('click', () => runCommand(chip.getAttribute('data-cmd'))));
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../server/db/generated"
+}
+
+// The connection string is set in prisma7.config.ts.
+datasource db {
+  provider = "postgresql"
+}
+
+enum ContactScope {
+  WORK
+  RESEARCH
+  TEACHING
+  GENERAL
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  REPLIED
+  SPAM
+  ARCHIVED
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+/// Written by the public contact form, read only by the owner.
+model ContactMessage {
+  id            String        @id @default(cuid())
+  name          String
+  email         String
+  scope         ContactScope
+  body          String
+  /// HMAC of the visitor's IP address, never the address itself.
+  ipHash        String
+  status        MessageStatus @default(NEW)
+  emailStatus   EmailStatus   @default(PENDING)
+  emailAttempts Int           @default(0)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([emailStatus, createdAt])
+}

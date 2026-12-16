@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Info Hub Article Detail Reader — neural_shell</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.04) 0px,
+        rgba(94, 255, 136, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <article class="relative w-full bg-surface-container-lowest border border-ethiack-green/60 rounded-md overflow-hidden flex flex-col">
+    <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Terminal Titlebar -->
+    <div class="relative z-10 px-gutter-lg py-gutter-sm bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+        <span class="font-label text-label-md text-on-surface-variant">cat /var/log/posts/<span id="postSlug" class="text-ethiack-green">latent-surfaces.md</span></span>
+      </div>
+      <span class="font-label text-label-sm text-synapse-cyan tabular-nums" id="postReadTime">6 min read</span>
+    </div>
+
+    <!-- Article Switcher -->
+    <div class="relative z-10 px-gutter-lg py-gutter-sm bg-surface-dim/80 border-b border-outline-variant/60 flex flex-wrap gap-gutter-xs" role="tablist" aria-label="Select Info Hub article">
+      <button type="button" role="tab" aria-selected="true" data-post="latent-surfaces" class="post-tab px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-xs font-label text-label-sm">01 // latent_surfaces</button>
+      <button type="button" role="tab" aria-selected="false" data-post="neural-shell-architecture" class="post-tab px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green">02 // single_source</button>
+      <button type="button" role="tab" aria-selected="false" data-post="ebpf-spiking" class="post-tab px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green">03 // ebpf_snn</button>
+      <button type="button" role="tab" aria-selected="false" data-post="redteam-agents" class="post-tab px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green">04 // agent_redteam</button>
+    </div>
+
+    <!-- Article Body -->
+    <div class="relative z-10 p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span id="postCategory" class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-synapse-cyan">Research</span>
+          <span class="font-label text-label-sm text-on-surface-variant">by jawad@neural_shell</span>
+        </div>
+        <span id="postDate" class="font-label text-label-sm text-on-surface-variant tabular-nums">December 12, 2026</span>
+      </div>
+
+      <h1 id="postTitle" class="font-headline text-headline-lg text-ethiack-green text-balance" data-design-text-token="headline-lg">Mapping Latent Attack Surfaces with Graph Neural Nets</h1>
+      <p id="postLead" class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">Why message-passing networks surface multi-hop lateral paths faster and more reliably than brittle static rules.</p>
+
+      <p id="postBody" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+        Traditional rule engines treat every host and identity hop in isolation. By encoding IAM bindings, eBPF socket edges, and container capabilities into a heterogeneous graph, a 3-layer Graph Attention Network scores transitive escalation paths in a single forward pass—before an attacker finishes enumerating the subnet.
+      </p>
+
+      <!-- Terminal Code / Telemetry Snippet -->
+      <div class="bg-surface-container border border-outline-variant rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-synapse-cyan">// field_trace.log</span>
+        <pre id="postCode" class="font-label text-label-sm text-ethiack-green whitespace-pre-wrap overflow-x-auto">$ synapse_probe --graph=iam_ebpf.json --hops=3
+[edge] pod/api-gw -&gt; role/ci-runner -&gt; secret/prod-db (score: 0.94)
+[ok]   3-hop lateral path flagged in 1.4ms</pre>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="relative z-10 px-gutter-lg py-gutter-md bg-surface-container border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <a href="#logs" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-surface-container-high text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-md hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        <span>back_to_hub</span>
+      </a>
+      <a href="#contact" class="inline-flex items-center justify-center px-gutter-lg py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-md hover:bg-secondary transition-colors duration-state-change">./discuss_research</a>
+    </div>
+  </article>
+
+  <script>
+    (function () {
+      const posts = {
+        'latent-surfaces': {
+          slug: 'latent-surfaces.md',
+          category: 'Research',
+          readTime: '6 min read',
+          date: 'December 12, 2026',
+          title: 'Mapping Latent Attack Surfaces with Graph Neural Nets',
+          lead: 'Why message-passing networks surface multi-hop lateral paths faster and more reliably than brittle static rules.',
+          body: 'Traditional rule engines treat every host and identity hop in isolation. By encoding IAM bindings, eBPF socket edges, and container capabilities into a heterogeneous graph, a 3-layer Graph Attention Network scores transitive escalation paths in a single forward pass—before an attacker finishes enumerating the subnet.',
+          code: '$ synapse_probe --graph=iam_ebpf.json --hops=3\n[edge] pod/api-gw -> role/ci-runner -> secret/prod-db (score: 0.94)\n[ok]   3-hop lateral path flagged in 1.4ms'
+        },
+        'neural-shell-architecture': {
+          slug: 'neural-shell-architecture.md',
+          category: 'Architecture',
+          readTime: '4 min read',
+          date: 'December 04, 2026',
+          title: 'Why I Built a Single Source of Truth in Terminal Aesthetic',
+          lead: 'Unifying public technical writing, live build telemetry, and a private January workstream control plane.',
+          body: 'Scattered notes, private repos, and disconnected dashboards slow down deep engineering work. neural_shell ships public v1 by 31 Dec 2026 as a fast, keyboard-first portfolio and logbook, laying the exact schema for the authenticated January workstream command center.',
+          code: '$ tree neural_shell/\n├── ~/index (public v1)\n├── ~/modules (6 live builds)\n├── ~/logs (info hub)\n└── ~/command_center [jan_2027]'
+        },
+        'ebpf-spiking': {
+          slug: 'ebpf-spiking.md',
+          category: 'Systems',
+          readTime: '8 min read',
+          date: 'November 26, 2026',
+          title: 'Running Quantized Anomaly Classifiers Inside eBPF',
+          lead: 'Zero-copy kernel socket telemetry scored in sub-millisecond time without leaving kernel space.',
+          body: 'Moving inference out of user-space Python daemons and into quantized fixed-point lookup tables inside eBPF XDP hooks eliminates context-switch jitter. packet_neuron sustains 99.4% F1 on lateral-movement replay traffic with under 1% host CPU overhead.',
+          code: '$ sudo bpftool prog load packet_neuron.o /sys/fs/bpf/pneuron\n[ok] xdp_hook attached on eth0 • ringbuf_overhead=0.7%'
+        },
+        'redteam-agents': {
+          slug: 'redteam-agents.md',
+          category: 'Blog',
+          readTime: '5 min read',
+          date: 'November 18, 2026',
+          title: 'Proof-of-Exploit Validation for Autonomous Tool-Calling Agents',
+          lead: 'Replacing subjective LLM-as-a-judge evals with deterministic sandboxed exploit traces.',
+          body: 'When an agent has shell, browser, or SQL tools, regex guardrails fail on indirect prompt injections. latent_guard executes mutated payloads inside ephemeral sandboxes and only flags findings backed by a reproducible tool-call exploit trace.',
+          code: '$ latent_guard run --target=agent_v2 --suite=indirect_rag\n[PASS] 142/144 boundaries held • [POE] 2 tool-call leaks traced'
+        }
+      };
+
+      const tabs = document.querySelectorAll('.post-tab');
+      const slugEl = document.getElementById('postSlug');
+      const catEl = document.getElementById('postCategory');
+      const timeEl = document.getElementById('postReadTime');
+      const dateEl = document.getElementById('postDate');
+      const titleEl = document.getElementById('postTitle');
+      const leadEl = document.getElementById('postLead');
+      const bodyEl = document.getElementById('postBody');
+      const codeEl = document.getElementById('postCode');
+
+      function selectPost(id) {
+        const p = posts[id];
+        if (!p) return;
+        slugEl.textContent = p.slug;
+        catEl.textContent = p.category;
+        timeEl.textContent = p.readTime;
+        dateEl.textContent = p.date;
+        titleEl.textContent = p.title;
+        leadEl.textContent = p.lead;
+        bodyEl.textContent = p.body;
+        codeEl.textContent = p.code;
+        tabs.forEach((t) => {
+          const act = t.getAttribute('data-post') === id;
+          t.setAttribute('aria-selected', act ? 'true' : 'false');
+          t.className = act
+            ? 'post-tab px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-xs font-label text-label-sm'
+            : 'post-tab px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green';
+        });
+      }
+
+      tabs.forEach((t) => t.addEventListener('click', () => selectPost(t.getAttribute('data-post'))));
+    })();
+  </script>
+
+
+</body></html>

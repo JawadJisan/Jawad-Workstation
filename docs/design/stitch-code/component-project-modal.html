@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Project Detail Modal — neural_shell</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.04) 0px,
+        rgba(94, 255, 136, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    .ethiack-modal-glow {
+      background: radial-gradient(circle at 80% 15%, rgba(94, 255, 136, 0.12) 0%, transparent 55%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="relative w-full bg-surface-container-lowest border border-ethiack-green/60 rounded-md overflow-hidden flex flex-col">
+    <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="ethiack-modal-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Modal Terminal Titlebar -->
+    <div class="relative z-10 px-gutter-lg py-gutter-sm bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span id="modalPulseDot" class="w-2.5 h-2.5 rounded-full bg-ethiack-green transition-transform duration-state-change" aria-hidden="true"></span>
+        <span class="font-label text-label-md text-on-surface-variant">inspect --module=<span id="modalModuleSlug" class="text-ethiack-green">synapse_probe</span></span>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-label text-label-sm text-outline">ESC to close</span>
+        <button id="modalCloseBtn" type="button" aria-label="Close project detail modal" class="inline-flex items-center justify-center p-gutter-xs text-on-surface-variant hover:text-ethiack-green rounded-xs transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Module Switcher -->
+    <div class="relative z-10 px-gutter-lg py-gutter-sm bg-surface-dim/80 border-b border-outline-variant/60 flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Select project module">
+      <button type="button" role="tab" aria-selected="true" data-mod="synapse_probe" class="mod-switch px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-xs font-label text-label-sm transition-colors duration-state-change">synapse_probe</button>
+      <button type="button" role="tab" aria-selected="false" data-mod="packet_neuron" class="mod-switch px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">packet_neuron</button>
+      <button type="button" role="tab" aria-selected="false" data-mod="term_mux_ai" class="mod-switch px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">term_mux_ai</button>
+      <button type="button" role="tab" aria-selected="false" data-mod="latent_guard" class="mod-switch px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">latent_guard</button>
+      <button type="button" role="tab" aria-selected="false" data-mod="kernel_watch" class="mod-switch px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">kernel_watch</button>
+      <button type="button" role="tab" aria-selected="false" data-mod="workstream_graph" class="mod-switch px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">workstream_graph</button>
+    </div>
+
+    <!-- Modal Content -->
+    <div class="relative z-10 p-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span id="modalCategory" class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface">ML_Security</span>
+          <span id="modalMetric" class="font-label text-label-sm text-synapse-cyan tabular-nums">0.8ms trace</span>
+        </div>
+        <span id="modalDate" class="font-label text-label-sm text-on-surface-variant tabular-nums">December 10, 2026</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 id="modalTitle" class="font-headline text-headline-lg text-ethiack-green text-balance" data-design-text-token="headline-lg">synapse_probe: Adversarial Perturbation Scanner for Transformers</h2>
+        <p id="modalSummary" class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">Live hidden-layer activation tracing and vulnerability scoring across inference pipelines.</p>
+      </div>
+
+      <!-- 3-Column Spec Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+        <div class="bg-surface-container-low border border-outline-variant/60 rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">RUNTIME_STACK</span>
+          <span id="modalStack" class="font-label text-label-md text-on-surface">PyTorch • CUDA • Triton</span>
+        </div>
+        <div class="bg-surface-container-low border border-outline-variant/60 rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">ARCHITECTURE</span>
+          <span id="modalArch" class="font-label text-label-md text-synapse-cyan">Hooked Residual Stream</span>
+        </div>
+        <div class="bg-surface-container-low border border-outline-variant/60 rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">RELEASE_STATE</span>
+          <span id="modalStatus" class="font-label text-label-md text-ethiack-green">PRODUCTION_V1</span>
+        </div>
+      </div>
+
+      <!-- Technical Highlights -->
+      <div class="bg-surface-container border border-outline-variant rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-synapse-cyan">// telemetry_highlights</span>
+        <ul id="modalHighlights" class="font-label text-label-md text-on-surface-variant flex flex-col gap-gutter-xs list-disc list-inside">
+          <li>Captures per-layer L2 activation drift in under 0.8ms per forward pass.</li>
+          <li>Detects gradient-based adversarial suffixes before token decoding completes.</li>
+          <li>Exports structured JSON traces directly to neural_shell log pipelines.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="relative z-10 px-gutter-lg py-gutter-md bg-surface-container border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="modalPulseBtn" type="button" class="px-gutter-md py-gutter-xs bg-surface-container-high text-synapse-cyan border border-outline-variant rounded-sm font-label text-label-md hover:border-ethiack-green transition-colors duration-state-change">
+          pulse_mesh()
+        </button>
+        <span id="modalActionStatus" class="font-label text-label-sm text-on-surface-variant"></span>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <button id="modalCloseFooterBtn" type="button" class="px-gutter-md py-gutter-xs bg-surface-container-high text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-md hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">
+          close
+        </button>
+        <a href="#contact" class="inline-flex items-center justify-center px-gutter-lg py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-md hover:bg-secondary transition-colors duration-state-change">
+          ./collaborate
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const projectDetails = {
+        synapse_probe: {
+          category: 'ML_Security',
+          metric: '0.8ms trace',
+          date: 'December 10, 2026',
+          title: 'synapse_probe: Adversarial Perturbation Scanner for Transformers',
+          summary: 'Live hidden-layer activation tracing and vulnerability scoring across inference pipelines.',
+          stack: 'PyTorch • CUDA • Triton',
+          arch: 'Hooked Residual Stream',
+          status: 'PRODUCTION_V1',
+          highlights: [
+            'Captures per-layer L2 activation drift in under 0.8ms per forward pass.',
+            'Detects gradient-based adversarial suffixes before token decoding completes.',
+            'Exports structured JSON traces directly to neural_shell log pipelines.'
+          ]
+        },
+        packet_neuron: {
+          category: 'Offsec_Net',
+          metric: '99.4% F1',
+          date: 'November 28, 2026',
+          title: 'packet_neuron: Spiking Neural Anomaly Classifier on eBPF',
+          summary: 'Kernel-attached socket telemetry model for sub-millisecond lateral movement detection.',
+          stack: 'eBPF • Rust • PyTorch',
+          arch: 'Quantized SNN RingBuffer',
+          status: 'ACTIVE_DEPLOY',
+          highlights: [
+            'Runs quantized integer spiking inference inside Linux eBPF XDP hooks.',
+            'Maintains 99.4% F1 across multi-hop lateral movement replay datasets.',
+            'Zero-copy ringbuffer telemetry stream with < 1% host CPU overhead.'
+          ]
+        },
+        term_mux_ai: {
+          category: 'Systems_CLI',
+          metric: 'Rust • 14k LOC',
+          date: 'November 14, 2026',
+          title: 'term_mux_ai: Keyboard-First Multiplexer with Local LLM',
+          summary: 'Zero-latency pane indexing, session replay, and local command synthesis.',
+          stack: 'Rust • Ratatui • llama.cpp',
+          arch: 'Async PTY + Local Vector Index',
+          status: 'RELEASE_RC2',
+          highlights: [
+            'Indexes terminal scrollback buffers in real time for instant semantic recall.',
+            'Synthesizes safe shell pipelines locally with zero external API calls.',
+            'Deterministic session replay exported as lightweight asciicast logs.'
+          ]
+        },
+        latent_guard: {
+          category: 'AI_Redteam',
+          metric: 'Python • Proof',
+          date: 'October 29, 2026',
+          title: 'latent_guard: Continuous Agentic Prompt-Injection Harness',
+          summary: 'Automated tool-call boundary testing with reproducible exploit traces.',
+          stack: 'Python • FastAPI • Playwright',
+          arch: 'Sandboxed Tool-Call Fuzzer',
+          status: 'VERIFIED_SUITE',
+          highlights: [
+            'Mutates indirect prompt-injection payloads across RAG and tool schemas.',
+            'Captures deterministic proof-of-exploit traces for every policy bypass.',
+            'Integrates as a blocking CI gate for autonomous agent releases.'
+          ]
+        },
+        kernel_watch: {
+          category: 'Infra_eBPF',
+          metric: 'C + Go • v1.1',
+          date: 'October 12, 2026',
+          title: 'kernel_watch: Zero-Overhead Syscall Telemetry Collector',
+          summary: 'Streams structured JSON kernel events directly to local neural_shell pipelines.',
+          stack: 'C (CO-RE) • Go • gRPC',
+          arch: 'Tracepoint Event Pipeline',
+          status: 'PRODUCTION_V1.1',
+          highlights: [
+            'Portable CO-RE eBPF probes across Linux 5.15+ without kernel headers.',
+            'Correlates process lineage, network sockets, and file descriptor mutations.',
+            'Feeds live feature vectors straight into packet_neuron classifiers.'
+          ]
+        },
+        workstream_graph: {
+          category: 'Command_Hub',
+          metric: 'JAN_2027',
+          date: 'January 15, 2027',
+          title: 'workstream_graph: Unified Project & Tool Control Plane',
+          summary: 'Private January dashboard linking every repository, local tool, and active workstream.',
+          stack: 'TypeScript • SQLite • Zsh',
+          arch: 'Local-First Graph Sync',
+          status: 'QUEUED_JAN_2027',
+          highlights: [
+            'Unifies Git repositories, experiment runs, and local CLI tools in one graph.',
+            'Tracks milestone readiness from neural_shell public v1 into January ops.',
+            'Keyboard-driven command palette synced with terminal workflows.'
+          ]
+        }
+      };
+
+      const switches = document.querySelectorAll('.mod-switch');
+      const slugEl = document.getElementById('modalModuleSlug');
+      const catEl = document.getElementById('modalCategory');
+      const metricEl = document.getElementById('modalMetric');
+      const dateEl = document.getElementById('modalDate');
+      const titleEl = document.getElementById('modalTitle');
+      const summaryEl = document.getElementById('modalSummary');
+      const stackEl = document.getElementById('modalStack');
+      const archEl = document.getElementById('modalArch');
+      const statusEl = document.getElementById('modalStatus');
+      const highlightsEl = document.getElementById('modalHighlights');
+      const pulseBtn = document.getElementById('modalPulseBtn');
+      const actionStatus = document.getElementById('modalActionStatus');
+
+      function selectModule(mod) {
+        const data = projectDetails[mod];
+        if (!data) return;
+        slugEl.textContent = mod;
+        catEl.textContent = data.category;
+        metricEl.textContent = data.metric;
+        dateEl.textContent = data.date;
+        titleEl.textContent = data.title;
+        summaryEl.textContent = data.summary;
+        stackEl.textContent = data.stack;
+        archEl.textContent = data.arch;
+        statusEl.textContent = data.status;
+        highlightsEl.innerHTML = '';
+        data.highlights.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          highlightsEl.appendChild(li);
+        });
+        switches.forEach((btn) => {
+          const active = btn.getAttribute('data-mod') === mod;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.className = active
+            ? 'mod-switch px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-xs font-label text-label-sm transition-colors duration-state-change'
+            : 'mod-switch px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change';
+        });
+      }
+
+      switches.forEach((btn) => {
+        btn.addEventListener('click', () => selectModule(btn.getAttribute('data-mod')));
+      });
+
+      if (pulseBtn) {
+        pulseBtn.addEventListener('click', () => {
+          actionStatus.textContent = '[synapse] mesh pulse dispatched';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

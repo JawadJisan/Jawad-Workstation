@@ -1,0 +1,950 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>neural_shell — Jawad&#39;s Portfolio (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes blink-cursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink-cursor 1.05s steps(1, end) infinite;
+    }
+    .bento-dither {
+      background-image: radial-gradient(rgba(94, 255, 136, 0.14) 1px, transparent 1px);
+      background-size: 6px 6px;
+    }
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.04) 0px,
+        rgba(94, 255, 136, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    .ethiack-card-glow {
+      opacity: 0;
+      background: radial-gradient(circle at 52% 48%, rgba(94, 255, 136, 0.14) 0%, rgba(94, 255, 136, 0.05) 46%, transparent 78%);
+      transition: opacity 180ms ease-out;
+    }
+    .ethiack-card:hover .ethiack-card-glow,
+    .ethiack-card.bento-active .ethiack-card-glow {
+      opacity: 1;
+    }
+    .ethiack-card:hover .ethiack-cta,
+    .ethiack-card.bento-active .ethiack-cta {
+      background-color: #5EFF88;
+      color: #003914;
+      border-color: #5EFF88;
+    }
+    .ethiack-card {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease-out;
+    }
+    @keyframes springReveal {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .motion-reveal-in {
+      animation: springReveal 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-blink, .motion-reveal-in { animation: none; }
+      .ethiack-card { transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <!-- Interactive Full-Page Artificial Neural Network Background -->
+  <canvas id="annBgCanvasMobile" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Navigation Shell -->
+    <header class="sticky top-0 z-30 bg-surface-dim/95 border-b border-outline-variant">
+      <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <a href="#index" class="flex items-center gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethiack-green rounded-xs">
+          <span class="material-symbols-outlined text-ethiack-green text-title-lg" aria-hidden="true">terminal</span>
+          <span class="font-label text-label-lg text-on-surface">neural_shell</span>
+          <span class="inline-block w-2 h-4 bg-ethiack-green cursor-blink" aria-hidden="true"></span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-surface-container-high text-ethiack-green border border-outline-variant rounded-xs font-label text-label-sm tabular-nums shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-ethiack-green shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">V1 // DEC_31</span>
+          </span>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="mobileMenuToggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open terminal menu" aria-expanded="false" class="inline-flex items-center justify-center p-gutter-xs bg-surface-container text-on-surface rounded-sm border border-outline-variant hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Mobile Drawer -->
+      <nav id="mobileNavDrawer" hidden aria-label="Mobile navigation" class="px-gutter-md py-gutter-md bg-surface-container-lowest border-t border-outline-variant flex flex-col gap-gutter-sm">
+        <a href="#index" class="mobile-nav-link font-label text-label-md text-ethiack-green py-gutter-xs">~/index</a>
+        <a href="#modules" class="mobile-nav-link font-label text-label-md text-on-surface-variant py-gutter-xs">~/modules</a>
+        <a href="#logs" class="mobile-nav-link font-label text-label-md text-on-surface-variant py-gutter-xs">~/logs</a>
+        <a href="#experience" class="mobile-nav-link font-label text-label-md text-on-surface-variant py-gutter-xs">~/stack</a>
+        <a href="#roadmap" class="mobile-nav-link font-label text-label-md text-on-surface-variant py-gutter-xs">~/command_center [jan]</a>
+        <a href="#contact" class="mobile-nav-link font-label text-label-md text-on-surface-variant py-gutter-xs">~/contact</a>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <!-- Mobile Hero -->
+      <section id="index" class="border-b border-outline-variant px-gutter-md py-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-md text-synapse-cyan" data-design-text-token="label-md">Index.page█ // whoami</span>
+
+          <!-- COMPONENT: typography-display (mobile token) -->
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-ethiack-green text-balance">Autonomous ML systems, security tools, and engineered builds.</h1>
+
+          <!-- COMPONENT: typography-body -->
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Jawad&#39;s single source of truth: public portfolio and logs shipping 31 Dec 2026; private workstream dashboard following in January.</p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- COMPONENT: button-primary -->
+          <a href="#modules" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-primary-container text-on-primary-container rounded-sm border border-ethiack-green hover:bg-secondary transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">./explore_modules</span>
+          </a>
+
+          <!-- COMPONENT: button-secondary -->
+          <a href="#logs" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-surface-container text-ethiack-green rounded-sm border border-outline-variant hover:border-ethiack-green transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">cat /var/log/posts</span>
+          </a>
+        </div>
+
+        <!-- Synced Interactive Terminal CLI -->
+        <div class="bg-surface-container-lowest/95 border border-outline-variant rounded-md overflow-hidden flex flex-col">
+          <div class="px-gutter-sm py-gutter-xs bg-surface-container border-b border-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">jawad@neural_shell — zsh</span>
+            <span class="font-label text-label-sm text-ethiack-green tabular-nums">SYNCED</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <div id="terminalOutputMobile" class="font-label text-label-sm text-on-surface-variant flex flex-col gap-gutter-xs">
+              <div><span class="text-ethiack-green">jawad@shell:~$</span> ./boot.sh --ann=bg</div>
+              <div class="text-synapse-cyan">[ok] neural mesh active // 2026-12-31</div>
+            </div>
+            <div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">
+              <button type="button" data-cmd="whoami" class="cmd-chip-mobile px-gutter-sm py-gutter-xs bg-surface-container text-ethiack-green border border-outline-variant rounded-xs font-label text-label-sm">whoami</button>
+              <button type="button" data-cmd="pulse ann" class="cmd-chip-mobile px-gutter-sm py-gutter-xs bg-surface-container text-synapse-cyan border border-outline-variant rounded-xs font-label text-label-sm">pulse ann</button>
+              <button type="button" data-cmd="filter security" class="cmd-chip-mobile px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm">filter security</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Section 2: Ethiack Info-Hub Style Project Showcase -->
+      <section id="modules" class="border-b border-outline-variant bg-surface-dim/90 px-gutter-md py-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex items-end justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-synapse-cyan" data-design-text-token="label-md">Modules.layer█</span>
+            <h2 class="font-display text-display-lg-mobile text-ethiack-green" data-design-text-token="display-lg-mobile">Modules</h2>
+          </div>
+          <span class="font-label text-headline-lg-mobile text-ethiack-green/80 tabular-nums">/006</span>
+        </div>
+
+        <div class="flex flex-wrap gap-gutter-xs" role="tablist" aria-label="Filter projects">
+          <button type="button" role="tab" aria-selected="true" data-filter="all" class="filter-tab-mobile px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm">all [3]</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="ml" class="filter-tab-mobile px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm">ml_ai</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="security" class="filter-tab-mobile px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm">security</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="systems" class="filter-tab-mobile px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm">systems</button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Card 1 (Active) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="ml" data-module="synapse_probe" class="module-card-mobile ethiack-card bento-active relative overflow-hidden bg-surface-container-low border border-ethiack-green/60 rounded-md flex flex-col justify-between">
+            <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="ethiack-card-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="relative z-10 p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container/80 font-label text-label-sm text-on-surface">ML_Security</span>
+                <span class="font-label text-label-sm text-synapse-cyan tabular-nums">0.8ms trace</span>
+              </div>
+              <h3 class="bento-title-mobile font-headline text-headline-md text-ethiack-green text-balance" data-design-text-token="headline-md">synapse_probe: Adversarial Perturbation Scanner</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Live hidden-layer activation tracing across transformer inference pipelines.</p>
+            </div>
+            <footer class="relative z-10 px-gutter-md py-gutter-sm bg-surface-container/60 border-t border-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">December 10, 2026</span>
+              <span class="ethiack-cta px-gutter-md py-gutter-xs rounded-sm border border-outline-variant bg-surface-container-high font-label text-label-sm transition-colors duration-state-change">Inspect</span>
+            </footer>
+          </article>
+
+          <!-- Card 2 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="security" data-module="packet_neuron" class="module-card-mobile ethiack-card relative overflow-hidden bg-surface-container-low border border-outline-variant/50 rounded-md flex flex-col justify-between">
+            <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="ethiack-card-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="relative z-10 p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container/80 font-label text-label-sm text-on-surface">Offsec_Net</span>
+                <span class="font-label text-label-sm text-outline tabular-nums">99.4% F1</span>
+              </div>
+              <h3 class="bento-title-mobile font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">packet_neuron: Spiking Neural Classifier on eBPF</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Kernel-attached socket telemetry model for sub-millisecond detection.</p>
+            </div>
+            <footer class="relative z-10 px-gutter-md py-gutter-sm bg-surface-container/60 border-t border-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">November 28, 2026</span>
+              <span class="ethiack-cta px-gutter-md py-gutter-xs rounded-sm border border-outline-variant bg-surface-container-high text-on-surface-variant font-label text-label-sm transition-colors duration-state-change">Inspect</span>
+            </footer>
+          </article>
+
+          <!-- Card 3 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="systems" data-module="term_mux_ai" class="module-card-mobile ethiack-card relative overflow-hidden bg-surface-container-low border border-outline-variant/50 rounded-md flex flex-col justify-between">
+            <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="ethiack-card-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="relative z-10 p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container/80 font-label text-label-sm text-on-surface">Systems_CLI</span>
+                <span class="font-label text-label-sm text-outline tabular-nums">Rust • 14k LOC</span>
+              </div>
+              <h3 class="bento-title-mobile font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">term_mux_ai: Multiplexer with Local LLM</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Zero-latency pane indexing, session replay, and local command synthesis.</p>
+            </div>
+            <footer class="relative z-10 px-gutter-md py-gutter-sm bg-surface-container/60 border-t border-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">November 14, 2026</span>
+              <span class="ethiack-cta px-gutter-md py-gutter-xs rounded-sm border border-outline-variant bg-surface-container-high text-on-surface-variant font-label text-label-sm transition-colors duration-state-change">Inspect</span>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- Mobile Section 3: Technical Logs (Ethiack Info-Hub Blog Showcase) -->
+      <section id="logs" class="border-b border-outline-variant bg-surface/90 px-gutter-md py-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex items-end justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-synapse-cyan" data-design-text-token="label-md">Logs.stream█</span>
+            <h2 class="font-display text-display-lg-mobile text-ethiack-green" data-design-text-token="display-lg-mobile">Info Hub</h2>
+          </div>
+          <span class="font-label text-headline-lg-mobile text-ethiack-green/80 tabular-nums">/012</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Log 1 -->
+          <a href="#post-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="ethiack-card relative overflow-hidden flex flex-col justify-between bg-surface-container-low border border-outline-variant/50 rounded-md hover:border-ethiack-green/60 transition-colors duration-state-change">
+            <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="ethiack-card-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="relative z-10 p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container/80 font-label text-label-sm text-synapse-cyan">Research</span>
+                <span class="font-label text-label-sm text-outline tabular-nums">6 min read</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-ethiack-green text-balance" data-design-text-token="headline-md">Mapping Latent Attack Surfaces with Graph Neural Nets</h3>
+            </div>
+            <div class="relative z-10 px-gutter-md py-gutter-sm bg-surface-container/60 border-t border-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">December 12, 2026</span>
+              <span class="ethiack-cta px-gutter-md py-gutter-xs rounded-sm border border-outline-variant bg-surface-container-high text-on-surface-variant font-label text-label-sm transition-colors duration-state-change">Read more</span>
+            </div>
+          </a>
+
+          <!-- Log 2 -->
+          <a href="#post-2" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="ethiack-card relative overflow-hidden flex flex-col justify-between bg-surface-container-low border border-outline-variant/50 rounded-md hover:border-ethiack-green/60 transition-colors duration-state-change">
+            <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="ethiack-card-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="relative z-10 p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container/80 font-label text-label-sm text-ethiack-green">Architecture</span>
+                <span class="font-label text-label-sm text-outline tabular-nums">4 min read</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-ethiack-green text-balance" data-design-text-token="headline-md">Why I Built a Single Source of Truth in Terminal Aesthetic</h3>
+            </div>
+            <div class="relative z-10 px-gutter-md py-gutter-sm bg-surface-container/60 border-t border-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">December 04, 2026</span>
+              <span class="ethiack-cta px-gutter-md py-gutter-xs rounded-sm border border-outline-variant bg-surface-container-high text-on-surface-variant font-label text-label-sm transition-colors duration-state-change">Read more</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Mobile Section 4: Skills & Experience Breakdown -->
+      <section id="experience" class="border-b border-outline-variant bg-surface-dim/90 px-gutter-md py-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-synapse-cyan" data-design-text-token="label-md">Stack.matrix█</span>
+          <h2 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">Skills &amp; Experience</h2>
+        </div>
+
+        <!-- Experience Timeline -->
+        <div class="flex flex-col gap-gutter-sm">
+          <article class="bg-surface-container-low border border-ethiack-green/50 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">2025 — NOW</span>
+              <span class="font-label text-label-sm text-ethiack-green">neural_shell // R&amp;D</span>
+            </div>
+            <h3 class="font-title text-title-lg text-ethiack-green" data-design-text-token="title-lg">ML &amp; Security Systems Architect</h3>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Adversarial transformer probes, eBPF spiking neural detectors, and autonomous agent red-teaming.</p>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant/50 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant font-label text-label-sm text-synapse-cyan tabular-nums">2023 — 2025</span>
+              <span class="font-label text-label-sm text-on-surface-variant">Threat Lab</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Senior Applied ML &amp; Systems</h3>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Low-latency Rust packet inspection and quantized PyTorch models under sub-ms SLAs.</p>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant/50 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant font-label text-label-sm text-on-surface tabular-nums">2021 — 2023</span>
+              <span class="font-label text-label-sm text-on-surface-variant">Core Infra</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Security Tooling &amp; Backend</h3>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Linux syscall telemetry collectors, exploit-validation runners, and CLI tooling.</p>
+          </article>
+        </div>
+
+        <!-- Skills Matrix -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-lg text-ethiack-green" data-design-text-token="title-lg">ML &amp; Neural Nets</span>
+              <span class="font-label text-label-sm text-ethiack-green tabular-nums">94%</span>
+            </div>
+            <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+              <div class="h-full bg-ethiack-green rounded-full w-11/12"></div>
+            </div>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">PyTorch</span>
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">GNNs</span>
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">Spiking NNs</span>
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">Adversarial ML</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-lg text-synapse-cyan" data-design-text-token="title-lg">Offsec &amp; Kernel</span>
+              <span class="font-label text-label-sm text-synapse-cyan tabular-nums">92%</span>
+            </div>
+            <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+              <div class="h-full bg-synapse-cyan rounded-full w-11/12"></div>
+            </div>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">eBPF</span>
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">Red-Teaming</span>
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">Packet Telemetry</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Systems &amp; CLI</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">90%</span>
+            </div>
+            <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+              <div class="h-full bg-ethiack-green/80 rounded-full w-10/12"></div>
+            </div>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">Rust</span>
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">C / Go</span>
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">Python</span>
+              <span class="px-gutter-sm py-gutter-xs bg-surface-container border border-outline-variant rounded-xs font-label text-label-sm text-on-surface">Linux / Zsh</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Section 5: Roadmap -->
+      <section id="roadmap" class="bg-surface/90 px-gutter-md py-gutter-xl flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-synapse-cyan" data-design-text-token="label-md">Roadmap.pipe█</span>
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-ethiack-green rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+          <h3 class="font-title text-title-lg text-ethiack-green" data-design-text-token="title-lg">Phase 01 // Public v1</h3>
+          <p class="font-label text-label-sm text-on-surface tabular-nums">2026-12-31 • ACTIVE_SPRINT</p>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Portfolio, interactive shell, and technical logs.</p>
+        </article>
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+          <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Phase 02 // Private Dashboard</h3>
+          <p class="font-label text-label-sm text-synapse-cyan tabular-nums">2027-01 • QUEUED</p>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Unified workstream, project, and tool tracker.</p>
+        </article>
+      </section>
+      <!-- Mobile Section 6: Contact & Collaboration Form -->
+      <section id="contact" class="border-t border-outline-variant bg-surface-dim/90 px-gutter-md py-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-synapse-cyan" data-design-text-token="label-md">Uplink.ssh█</span>
+          <h2 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">Contact &amp; Collab</h2>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Open for ML security research, offensive tooling, and systems architecture.</p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant">DIRECT_MAIL</span>
+            <span class="font-label text-label-sm text-ethiack-green">jawad@neural-shell.dev</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant">PGP_KEY_ID</span>
+            <span class="font-label text-label-sm text-synapse-cyan tabular-nums">4A8F 9C12 E04B 77D1</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest/95 border border-outline-variant rounded-md overflow-hidden">
+          <div class="px-gutter-sm py-gutter-xs bg-surface-container border-b border-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">ssh jawad@neural_shell</span>
+            <span class="font-label text-label-sm text-synapse-cyan">TLS // READY</span>
+          </div>
+          <form id="collabFormMobile" class="p-gutter-md flex flex-col gap-gutter-sm" novalidate>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="collabNameMobile" class="font-label text-label-sm text-on-surface-variant">SENDER_NAME</label>
+              <input id="collabNameMobile" type="text" required placeholder="ada_lovelace" class="w-full bg-surface-container border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs font-label text-label-md text-on-surface placeholder:text-outline focus:border-ethiack-green focus:ring-1 focus:ring-ethiack-green">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="collabEmailMobile" class="font-label text-label-sm text-on-surface-variant">RETURN_ADDRESS</label>
+              <input id="collabEmailMobile" type="email" required placeholder="ada@lab.org" class="w-full bg-surface-container border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs font-label text-label-md text-on-surface placeholder:text-outline focus:border-ethiack-green focus:ring-1 focus:ring-ethiack-green">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">SCOPE</span>
+              <input id="collabScopeMobile" type="hidden" value="ML_Security">
+              <div class="flex flex-wrap gap-gutter-xs">
+                <button type="button" data-scope="ML_Security" class="scope-chip-mobile px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm">ML_Security</button>
+                <button type="button" data-scope="Offsec_Tool" class="scope-chip-mobile px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm">Offsec_Tool</button>
+                <button type="button" data-scope="Systems" class="scope-chip-mobile px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm">Systems</button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="collabMessageMobile" class="font-label text-label-sm text-on-surface-variant">PAYLOAD</label>
+              <textarea id="collabMessageMobile" rows="3" required placeholder="Share scope or timeline..." class="w-full bg-surface-container border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface placeholder:text-outline focus:border-ethiack-green focus:ring-1 focus:ring-ethiack-green"></textarea>
+            </div>
+            <p id="collabStatusMobile" role="status" class="font-label text-label-sm text-on-surface-variant">[idle] awaiting payload</p>
+            <button type="submit" class="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary-container text-on-primary-container rounded-sm border border-ethiack-green font-label text-label-lg">./transmit_payload</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-surface-container-lowest/95 border-t border-outline-variant px-gutter-md py-gutter-md flex items-center justify-between">
+      <span class="font-label text-label-sm text-on-surface-variant">jawad@neural_shell</span>
+      <span class="font-label text-label-sm text-ethiack-green">v1.0.0-rc</span>
+    </footer>
+  </div>
+
+  <!-- Mobile Interactive Project Detail Modal -->
+  <div id="projectModalMobile" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitleMobile" class="fixed inset-0 z-50 bg-surface-dim/85 flex items-center justify-center p-gutter-md">
+    <div class="relative w-full bg-surface-container-lowest border border-ethiack-green/60 rounded-md overflow-hidden flex flex-col">
+      <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+      <div class="relative z-10 px-gutter-md py-gutter-xs bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <span class="font-label text-label-sm text-on-surface-variant">inspect --module=<span id="modalSlugMobile" class="text-ethiack-green">synapse_probe</span></span>
+        <button id="modalCloseMobile" type="button" aria-label="Close modal" class="p-gutter-xs text-on-surface-variant hover:text-ethiack-green">
+          <span class="material-symbols-outlined text-title-lg">close</span>
+        </button>
+      </div>
+      <div class="relative z-10 p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span id="modalCatMobile" class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface">ML_Security</span>
+          <span id="modalMetricMobile" class="font-label text-label-sm text-synapse-cyan tabular-nums">0.8ms trace</span>
+        </div>
+        <h2 id="modalTitleMobile" class="font-headline text-headline-md text-ethiack-green text-balance" data-design-text-token="headline-md">synapse_probe: Adversarial Perturbation Scanner</h2>
+        <p id="modalSummaryMobile" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Live hidden-layer activation tracing across transformer inference pipelines.</p>
+        <div class="grid grid-cols-2 gap-gutter-xs">
+          <div class="bg-surface-container-low border border-outline-variant/60 rounded-sm p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">STACK</span>
+            <span id="modalStackMobile" class="font-label text-label-sm text-on-surface">PyTorch • CUDA</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant/60 rounded-sm p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">STATE</span>
+            <span id="modalStateMobile" class="font-label text-label-sm text-ethiack-green">PRODUCTION_V1</span>
+          </div>
+        </div>
+      </div>
+      <div class="relative z-10 px-gutter-md py-gutter-sm bg-surface-container border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <button id="modalCloseFooterMobile" type="button" class="px-gutter-md py-gutter-xs bg-surface-container-high text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm">close</button>
+        <a id="modalCollabMobile" href="#contact" class="px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm">./collaborate</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Info Hub Article Reader Modal -->
+  <div id="articleModalMobile" hidden role="dialog" aria-modal="true" aria-labelledby="articleTitleMobile" class="fixed inset-0 z-50 bg-surface-dim/85 flex items-center justify-center p-gutter-md">
+    <div class="relative w-full bg-surface-container-lowest border border-ethiack-green/60 rounded-md overflow-hidden flex flex-col">
+      <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+      <div class="relative z-10 px-gutter-md py-gutter-xs bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <span class="font-label text-label-sm text-on-surface-variant">cat /var/log/<span id="articleSlugMobile" class="text-ethiack-green">latent-surfaces.md</span></span>
+        <button id="articleCloseMobile" type="button" aria-label="Close article reader" class="p-gutter-xs text-on-surface-variant hover:text-ethiack-green">
+          <span class="material-symbols-outlined text-title-lg">close</span>
+        </button>
+      </div>
+      <div class="relative z-10 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span id="articleCatMobile" class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-synapse-cyan">Research</span>
+          <span id="articleDateMobile" class="font-label text-label-sm text-on-surface-variant tabular-nums">December 12, 2026</span>
+        </div>
+        <h2 id="articleTitleMobile" class="font-headline text-headline-md text-ethiack-green text-balance" data-design-text-token="headline-md">Mapping Latent Attack Surfaces</h2>
+        <p id="articleBodyMobile" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md"></p>
+        <pre id="articleCodeMobile" class="bg-surface-container border border-outline-variant rounded-sm p-gutter-sm font-label text-label-sm text-ethiack-green whitespace-pre-wrap overflow-x-auto"></pre>
+      </div>
+      <div class="relative z-10 px-gutter-md py-gutter-sm bg-surface-container border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <button id="articleCloseFooterMobile" type="button" class="px-gutter-md py-gutter-xs bg-surface-container-high text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm">close</button>
+        <a id="articleCollabMobile" href="#contact" class="px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm">./discuss</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Neural Network Interactive Background Settings Panel & Toggle -->
+  <div class="fixed bottom-gutter-md right-gutter-md z-40 flex flex-col items-end gap-gutter-sm">
+    <aside id="annSettingsPanelMobile" hidden aria-label="Neural network background settings" class="w-72 bg-surface-container-lowest/95 border border-outline-variant rounded-md overflow-hidden">
+      <div class="px-gutter-sm py-gutter-xs bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+          <span class="font-label text-label-sm text-ethiack-green" data-design-text-token="label-sm">ann_mesh.cfg</span>
+        </div>
+        <button id="annPanelCloseMobile" type="button" aria-label="Close neural network settings" class="p-gutter-xs text-on-surface-variant hover:text-ethiack-green">
+          <span class="material-symbols-outlined text-title-lg">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="annDensityMobile" class="font-label text-label-sm text-on-surface-variant">NODE_DENSITY</label>
+            <span id="annDensityValMobile" class="font-label text-label-sm text-ethiack-green tabular-nums">18</span>
+          </div>
+          <input id="annDensityMobile" type="range" min="10" max="36" value="18" class="w-full accent-ethiack-green bg-surface-container h-1.5 rounded-full">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="annDistanceMobile" class="font-label text-label-sm text-on-surface-variant">SYNAPSE_RADIUS</label>
+            <span id="annDistanceValMobile" class="font-label text-label-sm text-synapse-cyan tabular-nums">130px</span>
+          </div>
+          <input id="annDistanceMobile" type="range" min="80" max="180" value="130" class="w-full accent-ethiack-green bg-surface-container h-1.5 rounded-full">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="annSpeedMobile" class="font-label text-label-sm text-on-surface-variant">DRIFT_VELOCITY</label>
+            <span id="annSpeedValMobile" class="font-label text-label-sm text-on-surface tabular-nums">1.0x</span>
+          </div>
+          <input id="annSpeedMobile" type="range" min="0" max="2" step="0.1" value="1.0" class="w-full accent-ethiack-green bg-surface-container h-1.5 rounded-full">
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+          <button id="annResetBtnMobile" type="button" class="px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm">reset_cfg</button>
+          <button id="annPulseBtnMobile" type="button" class="px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm">pulse_wave</button>
+        </div>
+      </div>
+    </aside>
+
+    <button id="annSettingsToggleMobile" type="button" aria-expanded="false" aria-controls="annSettingsPanelMobile" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-surface-container border border-ethiack-green/60 text-ethiack-green rounded-sm hover:border-ethiack-green">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+      <span class="font-label text-label-sm" data-design-text-token="label-sm">ann_config</span>
+    </button>
+  </div>
+
+  <script>
+    // Mobile Nav Toggle
+    (function () {
+      const btn = document.getElementById('mobileMenuToggle');
+      const drawer = document.getElementById('mobileNavDrawer');
+      if (!btn || !drawer) return;
+      btn.addEventListener('click', () => {
+        const isHidden = drawer.hasAttribute('hidden');
+        if (isHidden) { drawer.removeAttribute('hidden'); btn.setAttribute('aria-expanded', 'true'); }
+        else { drawer.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', 'false'); }
+      });
+    })();
+
+    // Interactive Full-Page Neural Network Background (Mobile)
+    (function () {
+      const canvas = document.getElementById('annBgCanvasMobile');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resize() {
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const settings = { density: 18, maxDist: 130, speed: 1.0 };
+      function createNode() {
+        return {
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+          r: 2 + Math.random() * 1.5, energy: 0
+        };
+      }
+      let nodes = Array.from({ length: settings.density }, createNode);
+      window.triggerAnnPulseMobile = function () {
+        nodes.forEach(n => { n.energy = 0.85; });
+      };
+      window.updateAnnSettingsMobile = function (patch) {
+        Object.assign(settings, patch);
+        if (patch.density !== undefined) {
+          if (nodes.length < settings.density) while (nodes.length < settings.density) nodes.push(createNode());
+          else if (nodes.length > settings.density) nodes.length = settings.density;
+        }
+      };
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (!prefersReduced) {
+            n.x += n.vx * settings.speed; n.y += n.vy * settings.speed;
+            if (n.x < 0 || n.x > W) n.vx *= -1;
+            if (n.y < 0 || n.y > H) n.vy *= -1;
+          }
+          if (n.energy > 0) n.energy = Math.max(0, n.energy - 0.02);
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < settings.maxDist) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(94, 255, 136, ${(1 - d / settings.maxDist) * (0.14 + Math.max(n.energy, m.energy) * 0.2)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = n.energy > 0.3 ? 'rgba(94, 255, 136, 0.85)' : 'rgba(123, 208, 255, 0.35)';
+          ctx.fill();
+        }
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // Mobile ANN Settings Panel Controls
+    (function () {
+      const panel = document.getElementById('annSettingsPanelMobile');
+      const toggle = document.getElementById('annSettingsToggleMobile');
+      const closeBtn = document.getElementById('annPanelCloseMobile');
+      const dIn = document.getElementById('annDensityMobile');
+      const dVal = document.getElementById('annDensityValMobile');
+      const rIn = document.getElementById('annDistanceMobile');
+      const rVal = document.getElementById('annDistanceValMobile');
+      const sIn = document.getElementById('annSpeedMobile');
+      const sVal = document.getElementById('annSpeedValMobile');
+      const resetBtn = document.getElementById('annResetBtnMobile');
+      const pulseBtn = document.getElementById('annPulseBtnMobile');
+
+      function setOpen(open) {
+        if (open) { panel.removeAttribute('hidden'); toggle.setAttribute('aria-expanded', 'true'); }
+        else { panel.setAttribute('hidden', ''); toggle.setAttribute('aria-expanded', 'false'); }
+      }
+      if (toggle) toggle.addEventListener('click', () => setOpen(panel.hasAttribute('hidden')));
+      if (closeBtn) closeBtn.addEventListener('click', () => setOpen(false));
+      if (dIn) dIn.addEventListener('input', () => { dVal.textContent = dIn.value; window.updateAnnSettingsMobile({ density: Number(dIn.value) }); });
+      if (rIn) rIn.addEventListener('input', () => { rVal.textContent = `${rIn.value}px`; window.updateAnnSettingsMobile({ maxDist: Number(rIn.value) }); });
+      if (sIn) sIn.addEventListener('input', () => { sVal.textContent = `${Number(sIn.value).toFixed(1)}x`; window.updateAnnSettingsMobile({ speed: Number(sIn.value) }); });
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+        dIn.value = '18'; dVal.textContent = '18';
+        rIn.value = '130'; rVal.textContent = '130px';
+        sIn.value = '1.0'; sVal.textContent = '1.0x';
+        window.updateAnnSettingsMobile({ density: 18, maxDist: 130, speed: 1.0 });
+      });
+      if (pulseBtn) pulseBtn.addEventListener('click', () => { if (window.triggerAnnPulseMobile) window.triggerAnnPulseMobile(); });
+    })();
+
+    // Mobile Terminal Chips & Synced Filter
+    (function () {
+      const out = document.getElementById('terminalOutputMobile');
+      const tabs = document.querySelectorAll('.filter-tab-mobile');
+      const cards = document.querySelectorAll('.module-card-mobile');
+
+      function setFilter(f) {
+        tabs.forEach(t => {
+          const active = t.getAttribute('data-filter') === f;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'filter-tab-mobile px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm'
+            : 'filter-tab-mobile px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm';
+        });
+        cards.forEach(c => {
+          if (f === 'all' || c.getAttribute('data-category') === f) c.removeAttribute('hidden');
+          else c.setAttribute('hidden', '');
+        });
+      }
+
+      document.querySelectorAll('.cmd-chip-mobile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = btn.getAttribute('data-cmd');
+          if (window.triggerAnnPulseMobile) window.triggerAnnPulseMobile();
+          if (c === 'filter security') {
+            setFilter('security');
+            out.innerHTML = `<div><span class="text-ethiack-green">jawad@shell:~$</span> filter security</div><div class="text-synapse-cyan">[synced] filtered to security</div>`;
+          } else if (c === 'pulse ann') {
+            out.innerHTML = `<div><span class="text-ethiack-green">jawad@shell:~$</span> pulse ann</div><div class="text-ethiack-green">[synapse] neural mesh energized</div>`;
+          } else {
+            out.innerHTML = `<div><span class="text-ethiack-green">jawad@shell:~$</span> ${c}</div><div class="text-synapse-cyan">jawad // ml + offsec + systems</div>`;
+          }
+        });
+      });
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => setFilter(tab.getAttribute('data-filter')));
+      });
+
+      const mobileDetails = {
+        synapse_probe: { cat: 'ML_Security', metric: '0.8ms trace', title: 'synapse_probe: Adversarial Perturbation Scanner', summary: 'Live hidden-layer activation tracing across transformer inference pipelines.', stack: 'PyTorch • CUDA', state: 'PRODUCTION_V1' },
+        packet_neuron: { cat: 'Offsec_Net', metric: '99.4% F1', title: 'packet_neuron: Spiking Neural Classifier on eBPF', summary: 'Kernel-attached socket telemetry model for sub-millisecond detection.', stack: 'eBPF • Rust', state: 'ACTIVE_DEPLOY' },
+        term_mux_ai: { cat: 'Systems_CLI', metric: 'Rust • 14k LOC', title: 'term_mux_ai: Multiplexer with Local LLM', summary: 'Zero-latency pane indexing, session replay, and local command synthesis.', stack: 'Rust • Ratatui', state: 'RELEASE_RC2' }
+      };
+      const mModal = document.getElementById('projectModalMobile');
+      const mSlug = document.getElementById('modalSlugMobile');
+      const mCat = document.getElementById('modalCatMobile');
+      const mMetric = document.getElementById('modalMetricMobile');
+      const mTitle = document.getElementById('modalTitleMobile');
+      const mSummary = document.getElementById('modalSummaryMobile');
+      const mStack = document.getElementById('modalStackMobile');
+      const mState = document.getElementById('modalStateMobile');
+      const mClose = document.getElementById('modalCloseMobile');
+      const mCloseFooter = document.getElementById('modalCloseFooterMobile');
+      const mCollab = document.getElementById('modalCollabMobile');
+
+      function openMobileModal(mod) {
+        const d = mobileDetails[mod];
+        if (!mModal || !d) return;
+        mSlug.textContent = mod; mCat.textContent = d.cat; mMetric.textContent = d.metric;
+        mTitle.textContent = d.title; mSummary.textContent = d.summary;
+        mStack.textContent = d.stack; mState.textContent = d.state;
+        mModal.removeAttribute('hidden');
+      }
+      function closeMobileModal() { if (mModal) mModal.setAttribute('hidden', ''); }
+      if (mClose) mClose.addEventListener('click', closeMobileModal);
+      if (mCloseFooter) mCloseFooter.addEventListener('click', closeMobileModal);
+      if (mCollab) mCollab.addEventListener('click', closeMobileModal);
+      if (mModal) mModal.addEventListener('click', (e) => { if (e.target === mModal) closeMobileModal(); });
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          cards.forEach(c => {
+            const isTarget = c === card;
+            const title = c.querySelector('.bento-title-mobile');
+            if (isTarget) {
+              c.classList.add('bento-active', 'border-ethiack-green/60');
+              c.classList.remove('border-outline-variant/50');
+              if (title) { title.classList.add('text-ethiack-green'); title.classList.remove('text-on-surface'); }
+            } else {
+              c.classList.remove('bento-active', 'border-ethiack-green/60');
+              c.classList.add('border-outline-variant/50');
+              if (title) { title.classList.remove('text-ethiack-green'); title.classList.add('text-on-surface'); }
+            }
+          });
+          if (window.triggerAnnPulseMobile) window.triggerAnnPulseMobile();
+          const mod = card.getAttribute('data-module');
+          if (mod) openMobileModal(mod);
+        });
+      });
+    })();
+
+    // Mobile Contact & Collab Form
+    (function () {
+      const form = document.getElementById('collabFormMobile');
+      const scopeIn = document.getElementById('collabScopeMobile');
+      const chips = document.querySelectorAll('.scope-chip-mobile');
+      const status = document.getElementById('collabStatusMobile');
+      const nameIn = document.getElementById('collabNameMobile');
+      const emailIn = document.getElementById('collabEmailMobile');
+      const msgIn = document.getElementById('collabMessageMobile');
+
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          if (scopeIn) scopeIn.value = chip.getAttribute('data-scope');
+          chips.forEach(c => {
+            const act = c === chip;
+            c.className = act
+              ? 'scope-chip-mobile px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm'
+              : 'scope-chip-mobile px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm';
+          });
+          if (window.triggerAnnPulseMobile) window.triggerAnnPulseMobile();
+        });
+      });
+
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!nameIn.value.trim() || !emailIn.value.trim() || !msgIn.value.trim()) {
+            status.className = 'font-label text-label-sm text-error';
+            status.textContent = '[error] name, email, and payload required';
+            return;
+          }
+          if (window.triggerAnnPulseMobile) window.triggerAnnPulseMobile();
+          status.className = 'font-label text-label-sm text-ethiack-green';
+          status.textContent = `[transmitted] ${scopeIn.value} payload queued`;
+          form.reset();
+        });
+      }
+    })();
+
+    // Mobile Scroll-Triggered Spring Reveal Choreography
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      const targets = document.querySelectorAll('section article, section .ethiack-card');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            entry.target.style.animationDelay = `${(idx % 3) * 60}ms`;
+            entry.target.classList.add('motion-reveal-in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      targets.forEach((el) => io.observe(el));
+    })();
+
+    // Mobile Info Hub Article Reader
+    (function () {
+      const posts = {
+        '#post-1': {
+          slug: 'latent-surfaces.md', cat: 'Research', date: 'December 12, 2026',
+          title: 'Mapping Latent Attack Surfaces with Graph Neural Nets',
+          body: 'By encoding IAM bindings and eBPF socket edges into a heterogeneous graph, a 3-layer GAT scores multi-hop lateral escalation paths in 1.4ms.',
+          code: '$ synapse_probe --graph=iam_ebpf.json\n[ok] 3-hop lateral path flagged in 1.4ms'
+        },
+        '#post-2': {
+          slug: 'neural-shell-architecture.md', cat: 'Architecture', date: 'December 04, 2026',
+          title: 'Why I Built a Single Source of Truth in Terminal Aesthetic',
+          body: 'neural_shell ships public v1 by 31 Dec 2026 as a keyboard-first portfolio and logbook, laying the schema for the January command center.',
+          code: '$ tree neural_shell/\n├── ~/index\n├── ~/modules (6)\n└── ~/command_center [jan_2027]'
+        }
+      };
+      const modal = document.getElementById('articleModalMobile');
+      const closeBtn = document.getElementById('articleCloseMobile');
+      const closeFooter = document.getElementById('articleCloseFooterMobile');
+      const collab = document.getElementById('articleCollabMobile');
+      function close() { if (modal) modal.setAttribute('hidden', ''); }
+      if (closeBtn) closeBtn.addEventListener('click', close);
+      if (closeFooter) closeFooter.addEventListener('click', close);
+      if (collab) collab.addEventListener('click', close);
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+      document.querySelectorAll('#logs a[href^="#post-"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          const p = posts[link.getAttribute('href')];
+          if (!p || !modal) return;
+          e.preventDefault();
+          document.getElementById('articleSlugMobile').textContent = p.slug;
+          document.getElementById('articleCatMobile').textContent = p.cat;
+          document.getElementById('articleDateMobile').textContent = p.date;
+          document.getElementById('articleTitleMobile').textContent = p.title;
+          document.getElementById('articleBodyMobile').textContent = p.body;
+          document.getElementById('articleCodeMobile').textContent = p.code;
+          modal.removeAttribute('hidden');
+          if (window.triggerAnnPulseMobile) window.triggerAnnPulseMobile();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

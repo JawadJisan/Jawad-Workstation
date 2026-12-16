@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANN Background Settings Panel — neural_shell</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <aside aria-label="Neural network background settings" class="w-full bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+    <div class="px-gutter-md py-gutter-sm bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs">
+        <span class="w-2 h-2 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+        <span class="font-label text-label-md text-ethiack-green" data-design-text-token="label-md">ann_mesh.cfg</span>
+      </div>
+      <span class="font-label text-label-sm text-synapse-cyan">LIVE_MESH</span>
+    </div>
+
+    <div class="p-gutter-md flex flex-col gap-gutter-md">
+      <!-- Node Density -->
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <label for="annDensity" class="font-label text-label-sm text-on-surface-variant">NODE_DENSITY</label>
+          <span id="annDensityVal" class="font-label text-label-sm text-ethiack-green tabular-nums">38</span>
+        </div>
+        <input id="annDensity" type="range" min="16" max="72" value="38" class="w-full accent-ethiack-green bg-surface-container h-1.5 rounded-full cursor-pointer">
+      </div>
+
+      <!-- Synapse Distance -->
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <label for="annDistance" class="font-label text-label-sm text-on-surface-variant">SYNAPSE_RADIUS</label>
+          <span id="annDistanceVal" class="font-label text-label-sm text-synapse-cyan tabular-nums">175px</span>
+        </div>
+        <input id="annDistance" type="range" min="100" max="240" value="175" class="w-full accent-ethiack-green bg-surface-container h-1.5 rounded-full cursor-pointer">
+      </div>
+
+      <!-- Drift Velocity -->
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <label for="annSpeed" class="font-label text-label-sm text-on-surface-variant">DRIFT_VELOCITY</label>
+          <span id="annSpeedVal" class="font-label text-label-sm text-on-surface tabular-nums">1.0x</span>
+        </div>
+        <input id="annSpeed" type="range" min="0" max="2" step="0.1" value="1.0" class="w-full accent-ethiack-green bg-surface-container h-1.5 rounded-full cursor-pointer">
+      </div>
+
+      <!-- Signal Palette -->
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-on-surface-variant">SIGNAL_PALETTE</span>
+        <div class="grid grid-cols-3 gap-gutter-xs" role="group" aria-label="Neural signal color palette">
+          <button type="button" data-palette="phosphor" class="ann-palette-btn px-gutter-xs py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-xs font-label text-label-sm">phosphor</button>
+          <button type="button" data-palette="cyan" class="ann-palette-btn px-gutter-xs py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green">cyan</button>
+          <button type="button" data-palette="dual" class="ann-palette-btn px-gutter-xs py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green">dual</button>
+        </div>
+      </div>
+
+      <!-- Cursor Reactivity -->
+      <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+        <span class="font-label text-label-sm text-on-surface-variant">CURSOR_REACT</span>
+        <button id="annCursorToggle" type="button" aria-pressed="true" class="px-gutter-sm py-gutter-xs bg-secondary-container text-on-secondary-container border border-ethiack-green rounded-xs font-label text-label-sm transition-colors duration-state-change">ON</button>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+        <button id="annResetBtn" type="button" class="px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">reset_cfg</button>
+        <button id="annPulseBtn" type="button" class="px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm hover:bg-secondary transition-colors duration-state-change">pulse_wave</button>
+      </div>
+
+      <p id="annCfgStatus" class="font-label text-label-sm text-on-surface-variant">[mesh] 38 nodes • 175px • 1.0x</p>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const dIn = document.getElementById('annDensity');
+      const dVal = document.getElementById('annDensityVal');
+      const rIn = document.getElementById('annDistance');
+      const rVal = document.getElementById('annDistanceVal');
+      const sIn = document.getElementById('annSpeed');
+      const sVal = document.getElementById('annSpeedVal');
+      const pBtns = document.querySelectorAll('.ann-palette-btn');
+      const cBtn = document.getElementById('annCursorToggle');
+      const resetBtn = document.getElementById('annResetBtn');
+      const pulseBtn = document.getElementById('annPulseBtn');
+      const status = document.getElementById('annCfgStatus');
+
+      function updateStatus(msg) {
+        status.textContent = msg || `[mesh] ${dIn.value} nodes • ${rIn.value}px • ${Number(sIn.value).toFixed(1)}x`;
+      }
+
+      dIn.addEventListener('input', () => { dVal.textContent = dIn.value; updateStatus(); });
+      rIn.addEventListener('input', () => { rVal.textContent = `${rIn.value}px`; updateStatus(); });
+      sIn.addEventListener('input', () => { sVal.textContent = `${Number(sIn.value).toFixed(1)}x`; updateStatus(); });
+
+      pBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          pBtns.forEach((x) => {
+            const act = x === b;
+            x.className = act
+              ? 'ann-palette-btn px-gutter-xs py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-xs font-label text-label-sm'
+              : 'ann-palette-btn px-gutter-xs py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green';
+          });
+          updateStatus(`[palette] switched to ${b.getAttribute('data-palette')}`);
+        });
+      });
+
+      cBtn.addEventListener('click', () => {
+        const next = cBtn.getAttribute('aria-pressed') !== 'true';
+        cBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+        cBtn.textContent = next ? 'ON' : 'OFF';
+        cBtn.className = next
+          ? 'px-gutter-sm py-gutter-xs bg-secondary-container text-on-secondary-container border border-ethiack-green rounded-xs font-label text-label-sm transition-colors duration-state-change'
+          : 'px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm transition-colors duration-state-change';
+      });
+
+      resetBtn.addEventListener('click', () => {
+        dIn.value = '38'; dVal.textContent = '38';
+        rIn.value = '175'; rVal.textContent = '175px';
+        sIn.value = '1.0'; sVal.textContent = '1.0x';
+        updateStatus('[reset] defaults restored');
+      });
+
+      pulseBtn.addEventListener('click', () => {
+        updateStatus('[synapse] forward-pass wave dispatched');
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Placeholders: the build checks that they exist, nothing uses them.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      IP_HASH_SECRET: placeholder-placeholder-placeholder
+      CRON_SECRET: placeholder-placeholder-placeholder
+      CONTACT_TO_EMAIL: owner@example.com
+      RESEND_API_KEY: placeholder
+      UPSTASH_REDIS_REST_URL: https://example.com
+      UPSTASH_REDIS_REST_TOKEN: placeholder
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Creates the route types that the type check needs.
+      - run: pnpm exec next typegen
+      - run: pnpm typecheck
+      - run: pnpm lint
+      # Starts its own Postgres, applies every migration to an empty database
+      # and fails if schema.prisma and the migrations differ.
+      - run: pnpm test
+
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+
+      - run: pnpm build
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-results
+          path: test-results
+          if-no-files-found: ignore

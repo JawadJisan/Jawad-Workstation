@@ -1,0 +1,13 @@
+.next
+out
+build
+node_modules
+pnpm-lock.yaml
+next-env.d.ts
+docs
+test-results
+playwright-report
+blob-report
+playwright/.cache
+server/db/generated
+.postgres

@@ -1,0 +1,54 @@
+---
+title: Sample post
+summary: A draft that shows how an article looks. It appears in pnpm dev only and is never published.
+date: 2026-12-16
+lang: en
+tags: [sample, mdx]
+draft: true
+---
+
+## How to write a post
+
+Add an `.mdx` file to `content/posts`. The file name becomes the address, so `my-first-post.mdx` opens at `/blog/my-first-post`. The block between the `---` lines holds the title, summary, date, language and tags.
+
+While `draft: true` is set, the post shows up on your machine only. Remove the line to publish it.
+
+<Callout label="NOTE // NUMBERS">
+
+Every `##` heading gets a number, a link in the sidebar and a place in the outline. You never type the numbers yourself.
+
+</Callout>
+
+## Code, lists and links
+
+A word after the language becomes the title of the code window:
+
+```ts add.ts
+export function add(a: number, b: number) {
+  return a + b;
+}
+```
+
+- Lists work as usual.
+- **Bold text** stands out from the body copy.
+- Links can point to [another page](/projects) or to [another site](https://nextjs.org).
+
+1. Numbered lists work too.
+2. They keep their numbers.
+
+> Quotes look like this.
+
+### A smaller heading
+
+Use `###` inside a section. It stays out of the sidebar.
+
+## Side by side
+
+<Notes>
+  <Note label="NOTE_01 // SHORT" title="One idea per card">
+    Good for two short points that belong together.
+  </Note>
+  <Note label="NOTE_02 // OPTIONAL" title="Skip it when text is enough">
+    Most posts only need headings, paragraphs and code.
+  </Note>
+</Notes>

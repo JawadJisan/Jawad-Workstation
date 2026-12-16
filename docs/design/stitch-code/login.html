@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>neural_shell — /login (Passkey Sign-In)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes blink-cursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .cursor-blink { animation: blink-cursor 1.05s steps(1, end) infinite; }
+
+    /* Animated Neon Gradient Border & Aura (requested box-build neon shimmer) */
+    @keyframes neonBorderSweep {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .neon-border-wrap {
+      position: relative;
+      padding: 1.5px;
+      border-radius: 0.5rem;
+      background: linear-gradient(125deg, #5EFF88, #7BD0FF, #143638, #5EFF88, #7BD0FF);
+      background-size: 300% 300%;
+      animation: neonBorderSweep 4s ease infinite;
+      box-shadow: 0 0 30px rgba(94, 255, 136, 0.18), 0 0 14px rgba(123, 208, 255, 0.14);
+    }
+    .neon-border-pill {
+      position: relative;
+      padding: 1px;
+      border-radius: 0.375rem;
+      background: linear-gradient(120deg, #5EFF88, #7BD0FF, #5EFF88);
+      background-size: 240% 240%;
+      animation: neonBorderSweep 3.5s ease infinite;
+    }
+
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.04) 0px,
+        rgba(94, 255, 136, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    .ethiack-card-glow {
+      opacity: 0;
+      background: radial-gradient(circle at 52% 48%, rgba(94, 255, 136, 0.14) 0%, rgba(94, 255, 136, 0.05) 46%, transparent 78%);
+      transition: opacity 180ms ease-out;
+    }
+    .ethiack-card:hover .ethiack-card-glow,
+    .ethiack-card.bento-active .ethiack-card-glow { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-blink, .neon-border-wrap, .neon-border-pill { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <!-- Interactive Full-Page Artificial Neural Network Background -->
+  <canvas id="annBgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell (Verbatim Sibling Shell) -->
+    <header class="sticky top-0 z-30 bg-surface-dim/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html" class="flex items-center gap-gutter-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethiack-green rounded-xs">
+          <span class="material-symbols-outlined text-ethiack-green text-title-lg" aria-hidden="true">terminal</span>
+          <span class="font-label text-label-lg text-on-surface group-hover:text-ethiack-green transition-colors duration-state-change">neural_shell</span>
+          <span class="inline-block w-2.5 h-4 bg-ethiack-green cursor-blink" aria-hidden="true"></span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/index</a>
+          <a href="../about/AboutDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/about</a>
+          <a href="../projects/ProjectsDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/projects</a>
+          <a href="../training-log/TrainingLogDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/training-log</a>
+          <a href="../blog/BlogDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/blog</a>
+          <a href="../contact/ContactDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-surface-container-high text-synapse-cyan border border-outline-variant rounded-xs font-label text-label-md tabular-nums shrink-0">
+            <span class="w-2 h-2 rounded-full bg-synapse-cyan shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-md">V2 // AUTH_GATE</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex items-center">
+      <section class="w-full">
+        <div class="max-w-7xl mx-auto px-page-margin py-section-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+          <!-- Left 6 Columns: Auth Gate Context -->
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-label text-label-md text-synapse-cyan" data-design-text-token="label-md">Auth.passkey█</span>
+              <span class="font-label text-label-md text-outline">//</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">jawad@neural_shell:~$ auth --method webauthn</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-ethiack-green text-balance" data-design-text-token="display-lg">
+              Passkey Command Gate
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Passwordless FIDO2 / WebAuthn authentication for the January private command dashboard. Hardware-bound Ed25519 keys with TOTP step-up verification.
+            </p>
+
+            <!-- 3 Security Spec Pills -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-gutter-xs">
+              <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-ethiack-green">WEBAUTHN_FIDO2</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Origin-bound hardware passkey</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-synapse-cyan">ZERO_PASSWORDS</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Ed25519 challenge-response</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-ethiack-green">TOTP_STEP_UP</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Backup recovery &amp; risky ops</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 6 Columns: Animated Neon Gradient Border Passkey Card -->
+          <div class="lg:col-span-6">
+            <div class="neon-border-wrap">
+              <div class="ethiack-card bento-active relative overflow-hidden bg-surface-container-lowest rounded-[calc(0.5rem-1.5px)] flex flex-col">
+                <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+                <div class="ethiack-card-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+                <!-- Card Header -->
+                <div class="relative z-10 px-gutter-lg py-gutter-md bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+                    <span class="font-label text-label-md text-on-surface">auth_gate // passkey_v2</span>
+                  </div>
+                  <span id="authStateBadge" class="font-label text-label-sm text-synapse-cyan">AWAITING_KEY</span>
+                </div>
+
+                <!-- Card Body -->
+                <div class="relative z-10 p-gutter-xl flex flex-col gap-gutter-lg">
+
+                  <!-- Identity Row -->
+                  <div class="bg-surface-container-low border border-outline-variant/70 rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-md">
+                      <div class="neon-border-pill">
+                        <div class="w-11 h-11 rounded-[calc(0.375rem-1px)] bg-surface-container-lowest flex items-center justify-center">
+                          <span class="material-symbols-outlined text-ethiack-green text-title-lg" aria-hidden="true">passkey</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-label text-label-md text-on-surface">jawad@neural_shell</span>
+                        <span class="font-label text-label-sm text-on-surface-variant">FIDO2 // YubiKey + TouchID</span>
+                      </div>
+                    </div>
+                    <span class="font-label text-label-sm text-ethiack-green">PRIMARY</span>
+                  </div>
+
+                  <!-- Challenge Readout -->
+                  <div class="bg-surface-container border border-outline-variant/60 rounded-sm p-gutter-md flex flex-col gap-gutter-xs font-label text-label-sm">
+                    <div class="flex items-center justify-between">
+                      <span class="text-on-surface-variant">RP_ID</span>
+                      <span class="text-on-surface">neural-shell.dev</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-on-surface-variant">CHALLENGE_NONCE</span>
+                      <span class="text-synapse-cyan tabular-nums">0x9F4A...8C21</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-on-surface-variant">SESSION_TTL</span>
+                      <span class="text-ethiack-green tabular-nums">12 HOURS</span>
+                    </div>
+                  </div>
+
+                  <!-- Live Handshake Log (revealed on click) -->
+                  <div id="passkeyLog" hidden class="bg-surface-container-low border border-ethiack-green/60 rounded-sm p-gutter-md font-label text-label-sm flex flex-col gap-gutter-xs">
+                    <span id="passkeyLogLine1" class="text-synapse-cyan">&gt; Requesting navigator.credentials.get()...</span>
+                    <span id="passkeyLogLine2" class="text-ethiack-green" hidden>&gt; [200 OK] Ed25519 assertion verified — session minted.</span>
+                  </div>
+
+                  <!-- Primary Passkey CTA -->
+                  <button id="passkeyAuthBtn" type="button" class="w-full py-gutter-md px-gutter-lg bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-md hover:bg-secondary transition-colors duration-state-change flex items-center justify-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">fingerprint</span>
+                    <span id="passkeyAuthBtnText">./authenticate_passkey</span>
+                  </button>
+
+                  <!-- Footer Actions -->
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant/50 font-label text-label-sm">
+                    <a href="#recovery" class="text-synapse-cyan hover:text-ethiack-green transition-colors duration-state-change">Lost passkey? Use backup code / TOTP →</a>
+                    <button id="authPulseBtn" type="button" class="text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">pulse_mesh()</button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer (Verbatim Sibling Footer) -->
+    <footer class="bg-surface-container-lowest/95 border-t border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-on-surface-variant">jawad@neural_shell // single_source_of_truth v2.0.0-alpha</span>
+        </div>
+        <div class="flex items-center gap-gutter-lg">
+          <a href="#github" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">github</a>
+          <a href="#x" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">x.com</a>
+          <a href="#rss" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">rss.xml</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // 1. 2D Canvas Interactive ANN Background
+    (function () {
+      const canvas = document.getElementById('annBgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resize() {
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const nodes = Array.from({ length: 36 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+        r: 2 + Math.random() * 2, energy: 0
+      }));
+      const mouse = { x: -9999, y: -9999, active: false };
+      window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; });
+      window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+      window.triggerAnnPulse = function () {
+        nodes.forEach((n) => { n.energy = 0.9; });
+      };
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (!prefersReduced) {
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < 0 || n.x > W) n.vx *= -1;
+            if (n.y < 0 || n.y > H) n.vy *= -1;
+            if (mouse.active && Math.hypot(mouse.x - n.x, mouse.y - n.y) < 160) n.energy = Math.min(1, n.energy + 0.05);
+          }
+          if (n.energy > 0) n.energy = Math.max(0, n.energy - 0.015);
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 175) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(94, 255, 136, ${(1 - d / 175) * (0.14 + Math.max(n.energy, m.energy) * 0.3)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r + n.energy * 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = n.energy > 0.25 ? 'rgba(94, 255, 136, 0.9)' : 'rgba(123, 208, 255, 0.4)';
+          ctx.fill();
+        }
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // 2. Passkey WebAuthn Simulation
+    (function () {
+      const authBtn = document.getElementById('passkeyAuthBtn');
+      const authBtnText = document.getElementById('passkeyAuthBtnText');
+      const authBadge = document.getElementById('authStateBadge');
+      const log = document.getElementById('passkeyLog');
+      const logLine2 = document.getElementById('passkeyLogLine2');
+      const pulseBtn = document.getElementById('authPulseBtn');
+
+      if (authBtn) {
+        authBtn.addEventListener('click', () => {
+          if (log) log.removeAttribute('hidden');
+          if (authBadge) authBadge.textContent = 'VERIFYING...';
+          if (authBtnText) authBtnText.textContent = 'Touch hardware key / FaceID...';
+          if (window.triggerAnnPulse) window.triggerAnnPulse();
+
+          setTimeout(() => {
+            if (logLine2) logLine2.removeAttribute('hidden');
+            if (authBadge) {
+              authBadge.textContent = 'AUTHENTICATED';
+              authBadge.classList.remove('text-synapse-cyan');
+              authBadge.classList.add('text-ethiack-green');
+            }
+            if (authBtnText) authBtnText.textContent = '[200 OK] Entering ~/dashboard →';
+            if (window.triggerAnnPulse) window.triggerAnnPulse();
+          }, 700);
+        });
+      }
+
+      if (pulseBtn) pulseBtn.addEventListener('click', () => { if (window.triggerAnnPulse) window.triggerAnnPulse(); });
+    })();
+  </script>
+
+
+</body></html>

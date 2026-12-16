@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Canvas &amp; Motion Choreography Lab — neural_shell</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes springIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .spring-card {
+      animation: springIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease-out;
+    }
+    .spring-card:hover {
+      transform: translateY(-3px);
+    }
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.05) 0px,
+        rgba(94, 255, 136, 0.05) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .spring-card { animation: none; transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="w-full bg-surface-container-lowest border border-ethiack-green/50 rounded-md overflow-hidden flex flex-col">
+    <!-- Header -->
+    <div class="px-gutter-md py-gutter-sm bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+        <span class="font-label text-label-md text-ethiack-green">motion_engine.2d // canvas + spring</span>
+      </div>
+      <span class="font-label text-label-sm text-synapse-cyan tabular-nums">60 FPS • RAF</span>
+    </div>
+
+    <!-- Live 2D Canvas ANN Viewport -->
+    <div class="relative w-full h-56 bg-surface-dim border-b border-outline-variant overflow-hidden">
+      <canvas id="labAnnCanvas" class="w-full h-full block"></canvas>
+      <div class="ethiack-scanlines absolute inset-0 pointer-events-none" id="labScanlines" aria-hidden="true"></div>
+      <div class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs bg-surface-container-lowest/90 border border-outline-variant rounded-xs font-label text-label-sm text-on-surface-variant">
+        2D_CANVAS // move cursor or click to fire synapses
+      </div>
+    </div>
+
+    <!-- Controls + Spring Reveal Preview -->
+    <div class="p-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex flex-wrap gap-gutter-xs">
+          <button id="btnFireSynapse" type="button" class="px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm hover:bg-secondary transition-colors duration-state-change">fire_synapse()</button>
+          <button id="btnReplaySpring" type="button" class="px-gutter-md py-gutter-xs bg-surface-container text-synapse-cyan border border-outline-variant rounded-sm font-label text-label-sm hover:border-ethiack-green transition-colors duration-state-change">replay_spring()</button>
+          <button id="btnToggleScan" type="button" aria-pressed="true" class="px-gutter-md py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm hover:border-ethiack-green transition-colors duration-state-change">scanlines: ON</button>
+        </div>
+        <span id="labTelemetry" class="font-label text-label-sm text-ethiack-green tabular-nums">[ok] 28 nodes • active</span>
+      </div>
+
+      <div id="springDemoGrid" class="grid grid-cols-3 gap-gutter-sm">
+        <div class="spring-card bg-surface-container-low border border-outline-variant/60 hover:border-ethiack-green rounded-sm p-gutter-sm flex flex-col gap-gutter-xs" style="animation-delay: 0ms;">
+          <span class="font-label text-label-sm text-ethiack-green">01 // SPRING</span>
+          <span class="font-label text-label-sm text-on-surface-variant">cubic-bezier(0.22,1,0.36,1)</span>
+        </div>
+        <div class="spring-card bg-surface-container-low border border-outline-variant/60 hover:border-ethiack-green rounded-sm p-gutter-sm flex flex-col gap-gutter-xs" style="animation-delay: 90ms;">
+          <span class="font-label text-label-sm text-synapse-cyan">02 // 2D_CANVAS</span>
+          <span class="font-label text-label-sm text-on-surface-variant">synaptic packet stream</span>
+        </div>
+        <div class="spring-card bg-surface-container-low border border-outline-variant/60 hover:border-ethiack-green rounded-sm p-gutter-sm flex flex-col gap-gutter-xs" style="animation-delay: 180ms;">
+          <span class="font-label text-label-sm text-ethiack-green">03 // REVEAL</span>
+          <span class="font-label text-label-sm text-on-surface-variant">IntersectionObserver</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('labAnnCanvas');
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let W = 640, H = 224;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        W = rect.width || 640;
+        H = rect.height || 224;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const nodes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: 2.2 + Math.random() * 2.2,
+        energy: Math.random() * 0.3
+      }));
+      const packets = [];
+      const mouse = { x: -999, y: -999, active: false };
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+        mouse.active = true;
+      });
+      canvas.addEventListener('mouseleave', () => { mouse.active = false; });
+
+      function fireBurst(cx, cy) {
+        nodes.forEach((n) => {
+          if (Math.hypot(n.x - cx, n.y - cy) < 220) n.energy = 1;
+        });
+        for (let i = 0; i < 8; i++) {
+          const a = nodes[Math.floor(Math.random() * nodes.length)];
+          const b = nodes[Math.floor(Math.random() * nodes.length)];
+          if (a && b && a !== b) packets.push({ a, b, t: 0, speed: 0.028 + Math.random() * 0.02 });
+        }
+      }
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        fireBurst(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let frame = 0;
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        frame++;
+        if (!prefersReduced && frame % 36 === 0) {
+          const a = nodes[Math.floor(Math.random() * nodes.length)];
+          const b = nodes[Math.floor(Math.random() * nodes.length)];
+          if (a && b && a !== b) packets.push({ a, b, t: 0, speed: 0.025 });
+        }
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (!prefersReduced) {
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < 0 || n.x > W) n.vx *= -1;
+            if (n.y < 0 || n.y > H) n.vy *= -1;
+            if (mouse.active) {
+              const d = Math.hypot(mouse.x - n.x, mouse.y - n.y);
+              if (d < 120) n.energy = Math.min(1, n.energy + 0.06);
+            }
+          }
+          if (n.energy > 0) n.energy = Math.max(0, n.energy - 0.015);
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const dist = Math.hypot(n.x - m.x, n.y - m.y);
+            if (dist < 130) {
+              const alpha = (1 - dist / 130) * (0.28 + Math.max(n.energy, m.energy) * 0.5);
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(94, 255, 136, ${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r + n.energy * 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = n.energy > 0.25 ? 'rgba(94, 255, 136, 0.95)' : 'rgba(123, 208, 255, 0.65)';
+          ctx.fill();
+        }
+
+        for (let k = packets.length - 1; k >= 0; k--) {
+          const p = packets[k];
+          p.t += p.speed;
+          if (p.t >= 1) { p.b.energy = 0.9; packets.splice(k, 1); continue; }
+          const px = p.a.x + (p.b.x - p.a.x) * p.t;
+          const py = p.a.y + (p.b.y - p.a.y) * p.t;
+          ctx.beginPath();
+          ctx.arc(px, py, 3, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(94, 255, 136, 1)';
+          ctx.fill();
+        }
+
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+      fireBurst(W * 0.5, H * 0.5);
+      draw();
+
+      document.getElementById('btnFireSynapse').addEventListener('click', () => {
+        fireBurst(W * 0.5, H * 0.5);
+        document.getElementById('labTelemetry').textContent = '[pulse] synaptic burst fired';
+      });
+
+      document.getElementById('btnReplaySpring').addEventListener('click', () => {
+        document.querySelectorAll('.spring-card').forEach((el) => {
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = '';
+        });
+        document.getElementById('labTelemetry').textContent = '[motion] spring choreography replayed';
+      });
+
+      const scanBtn = document.getElementById('btnToggleScan');
+      const scanOverlay = document.getElementById('labScanlines');
+      scanBtn.addEventListener('click', () => {
+        const on = scanBtn.getAttribute('aria-pressed') === 'true';
+        scanBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+        scanBtn.textContent = on ? 'scanlines: OFF' : 'scanlines: ON';
+        scanOverlay.style.opacity = on ? '0' : '1';
+      });
+    })();
+  </script>
+
+
+</body></html>

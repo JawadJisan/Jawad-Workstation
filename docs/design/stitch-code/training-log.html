@@ -1,0 +1,608 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>neural_shell — /training-log (Epochs &amp; Loss Curve)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes blink-cursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .cursor-blink { animation: blink-cursor 1.05s steps(1, end) infinite; }
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.04) 0px,
+        rgba(94, 255, 136, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    .ethiack-card-glow {
+      opacity: 0;
+      background: radial-gradient(circle at 52% 48%, rgba(94, 255, 136, 0.14) 0%, rgba(94, 255, 136, 0.05) 46%, transparent 78%);
+      transition: opacity 180ms ease-out;
+    }
+    .ethiack-card:hover .ethiack-card-glow,
+    .ethiack-card.bento-active .ethiack-card-glow { opacity: 1; }
+    .ethiack-card {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease-out;
+    }
+    .ethiack-card:hover { transform: translateY(-2px); }
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-blink { animation: none; }
+      .ethiack-card { transition: none; transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <!-- Interactive Full-Page Artificial Neural Network Background -->
+  <canvas id="annBgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Shell (Verbatim Sibling Shell with ~/training-log Active) -->
+    <header class="sticky top-0 z-30 bg-surface-dim/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html" class="flex items-center gap-gutter-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethiack-green rounded-xs">
+          <span class="material-symbols-outlined text-ethiack-green text-title-lg" aria-hidden="true">terminal</span>
+          <span class="font-label text-label-lg text-on-surface group-hover:text-ethiack-green transition-colors duration-state-change">neural_shell</span>
+          <span class="inline-block w-2.5 h-4 bg-ethiack-green cursor-blink" aria-hidden="true"></span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/index</a>
+          <a href="../about/AboutDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/about</a>
+          <a href="../projects/ProjectsDesktop.html" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/projects</a>
+          <a href="#telemetry" class="font-label text-label-md text-ethiack-green transition-colors duration-state-change">~/training-log</a>
+          <a href="#blog" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/blog</a>
+          <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html#contact" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">~/contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-surface-container-high text-ethiack-green border border-outline-variant rounded-xs font-label text-label-md tabular-nums shrink-0">
+            <span class="w-2 h-2 rounded-full bg-ethiack-green shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-md">V1 // 2026-12-31</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Section 1: Training Telemetry Hero -->
+      <section id="telemetry" class="border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-page-margin py-section-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="font-label text-label-md text-synapse-cyan" data-design-text-token="label-md">Training.log█</span>
+            <span class="font-label text-label-md text-outline">//</span>
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">jawad@neural_shell:~/training-log$ tail -f epochs.log</span>
+          </div>
+
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-ethiack-green text-balance" data-design-text-token="display-lg">
+            AI/ML Training Telemetry
+          </h1>
+
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Public experiment logbook tracking epoch convergence, validation loss curves, and adversarial robustness checkpoints across active neural model runs.
+          </p>
+
+          <!-- 4 Run KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md pt-gutter-sm">
+            <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">ACTIVE_RUN</span>
+              <span id="kpiRunName" class="font-headline text-headline-md text-ethiack-green" data-design-text-token="headline-md">synapse_sae_v4</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">BEST_VAL_LOSS</span>
+              <span id="kpiValLoss" class="font-headline text-headline-md text-synapse-cyan tabular-nums" data-design-text-token="headline-md">0.0418</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">EPOCHS_LOGGED</span>
+              <span id="kpiEpochs" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">48 / 60</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">PROBE_ACC</span>
+              <span id="kpiAcc" class="font-headline text-headline-md text-ethiack-green tabular-nums" data-design-text-token="headline-md">99.2%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Loss Curve & Hyperparameter Inspector -->
+      <section class="bg-surface-dim/90 border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-page-margin py-section-lg flex flex-col gap-gutter-lg">
+
+          <!-- Run Switcher Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Select training run">
+              <button type="button" role="tab" aria-selected="true" data-run="sae" class="run-tab px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-md transition-colors duration-state-change">synapse_sae_v4</button>
+              <button type="button" role="tab" aria-selected="false" data-run="snn" class="run-tab px-gutter-md py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-md hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">packet_snn_xdp</button>
+              <button type="button" role="tab" aria-selected="false" data-run="lora" class="run-tab px-gutter-md py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-md hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change">quant_lora_awq</button>
+            </div>
+
+            <div class="flex items-center gap-gutter-lg font-label text-label-sm">
+              <span class="inline-flex items-center gap-gutter-xs text-ethiack-green">
+                <span class="w-3 h-0.5 bg-ethiack-green inline-block" aria-hidden="true"></span>
+                <span>train_loss</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs text-synapse-cyan">
+                <span class="w-3 h-0.5 bg-synapse-cyan inline-block" aria-hidden="true"></span>
+                <span>val_loss</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- 12-Column Split: 2D Canvas Loss Curve (8 cols) + Hyperparameter Card (4 cols) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+            <!-- Left 8 Columns: Loss Curve Canvas -->
+            <div class="lg:col-span-8 bg-surface-container-lowest/95 border border-ethiack-green/50 rounded-md overflow-hidden flex flex-col">
+              <div class="px-gutter-md py-gutter-sm bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+                <span id="chartHeaderTitle" class="font-label text-label-md text-ethiack-green">loss_curve.plot // synapse_sae_v4</span>
+                <span id="chartHoverReadout" class="font-label text-label-sm text-synapse-cyan tabular-nums">ep:48 | train:0.0361 | val:0.0418</span>
+              </div>
+
+              <div class="p-gutter-md relative">
+                <canvas id="lossCurveCanvas" class="w-full h-72 block rounded-sm" aria-label="Training and validation loss curve over epochs"></canvas>
+              </div>
+            </div>
+
+            <!-- Right 4 Columns: Hyperparameters & Checkpoint Card -->
+            <aside class="lg:col-span-4 bg-surface-container-lowest/95 border border-outline-variant rounded-md overflow-hidden flex flex-col">
+              <div class="px-gutter-md py-gutter-sm bg-surface-container border-b border-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-md text-on-surface-variant">run_config.yaml</span>
+                <span class="font-label text-label-sm text-ethiack-green">CONVERGING</span>
+              </div>
+
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs font-label text-label-sm">
+                <div class="flex items-center justify-between border-b border-outline-variant/40 pb-gutter-xs">
+                  <span class="text-on-surface-variant">OPTIMIZER</span>
+                  <span id="cfgOpt" class="text-on-surface">AdamW (β1=0.9, β2=0.95)</span>
+                </div>
+                <div class="flex items-center justify-between border-b border-outline-variant/40 pb-gutter-xs">
+                  <span class="text-on-surface-variant">LR_SCHEDULE</span>
+                  <span id="cfgLr" class="text-synapse-cyan">CosineWarmup 3e-4</span>
+                </div>
+                <div class="flex items-center justify-between border-b border-outline-variant/40 pb-gutter-xs">
+                  <span class="text-on-surface-variant">BATCH_SIZE</span>
+                  <span id="cfgBatch" class="text-on-surface tabular-nums">128</span>
+                </div>
+                <div class="flex items-center justify-between border-b border-outline-variant/40 pb-gutter-xs">
+                  <span class="text-on-surface-variant">PRECISION</span>
+                  <span id="cfgPrec" class="text-ethiack-green">bf16-mixed</span>
+                </div>
+                <div class="flex items-center justify-between pt-gutter-xs">
+                  <span class="text-on-surface-variant">CHECKPOINT</span>
+                  <span id="cfgCkpt" class="text-synapse-cyan">ckpt_ep48.safetensors</span>
+                </div>
+              </div>
+
+              <div class="px-gutter-lg py-gutter-md bg-surface-container border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+                <button id="logPulseBtn" type="button" class="px-gutter-md py-gutter-xs bg-surface-container-high text-synapse-cyan border border-outline-variant rounded-sm font-label text-label-sm hover:border-ethiack-green transition-colors duration-state-change">pulse_mesh()</button>
+                <a href="../project-detail/ProjectDetailDesktop.html" class="px-gutter-lg py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm hover:bg-secondary transition-colors duration-state-change">cat README.md</a>
+              </div>
+            </aside>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Epoch Checkpoint Ledger -->
+      <section class="border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-page-margin py-section-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-synapse-cyan">Epochs.stream█</span>
+              <h2 class="font-headline text-headline-lg text-ethiack-green" data-design-text-token="headline-lg">Recent Epoch Checkpoints</h2>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">SHOWING LATEST 06 MILESTONES</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded-md overflow-x-auto">
+            <table class="w-full text-left border-collapse font-label text-label-md">
+              <thead>
+                <tr class="bg-surface-container border-b border-outline-variant text-on-surface-variant">
+                  <th class="px-gutter-md py-gutter-sm">EPOCH</th>
+                  <th class="px-gutter-md py-gutter-sm">TRAIN_LOSS</th>
+                  <th class="px-gutter-md py-gutter-sm">VAL_LOSS</th>
+                  <th class="px-gutter-md py-gutter-sm">PROBE_ACC</th>
+                  <th class="px-gutter-md py-gutter-sm">LR</th>
+                  <th class="px-gutter-md py-gutter-sm">CHECKPOINT_NOTE</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-outline-variant/50 bg-primary-container/20">
+                  <td class="px-gutter-md py-gutter-sm text-ethiack-green tabular-nums">ep_048 ★</td>
+                  <td class="px-gutter-md py-gutter-sm text-ethiack-green tabular-nums">0.0361</td>
+                  <td class="px-gutter-md py-gutter-sm text-synapse-cyan tabular-nums">0.0418</td>
+                  <td class="px-gutter-md py-gutter-sm text-ethiack-green tabular-nums">99.2%</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">4.2e-5</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface">Best val loss; SAE sparsity penalty stabilized</td>
+                </tr>
+                <tr class="border-b border-outline-variant/50">
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">ep_040</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0.0492</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0.0540</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">98.7%</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">8.6e-5</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant">Added multi-turn jailbreak adversarial batch</td>
+                </tr>
+                <tr class="border-b border-outline-variant/50">
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">ep_032</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0.0745</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0.0812</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">97.4%</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">1.4e-4</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant">Layer 19 residual hook isolated</td>
+                </tr>
+                <tr class="border-b border-outline-variant/50">
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">ep_024</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0.1284</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0.1390</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">94.8%</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2.1e-4</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant">Cosine decay phase started</td>
+                </tr>
+                <tr class="border-b border-outline-variant/50">
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">ep_012</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0.2910</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0.3125</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">88.1%</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2.9e-4</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant">Warmup complete; gradient norm &lt; 0.8</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">ep_001</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">1.4820</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">1.5104</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface tabular-nums">54.2%</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">3.0e-5</td>
+                  <td class="px-gutter-md py-gutter-sm text-on-surface-variant">Initial baseline forward hook sweep</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer (Verbatim Sibling Footer) -->
+    <footer class="bg-surface-container-lowest/95 border-t border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-on-surface-variant">jawad@neural_shell // single_source_of_truth v1.0.0-rc</span>
+        </div>
+        <div class="flex items-center gap-gutter-lg">
+          <a href="#github" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">github</a>
+          <a href="#x" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">x.com</a>
+          <a href="#rss" class="font-label text-label-md text-on-surface-variant hover:text-ethiack-green transition-colors duration-state-change">rss.xml</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // 1. 2D Canvas Interactive ANN Background
+    (function () {
+      const canvas = document.getElementById('annBgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resize() {
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const nodes = Array.from({ length: 36 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+        r: 2 + Math.random() * 2, energy: 0
+      }));
+      const mouse = { x: -9999, y: -9999, active: false };
+      window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; });
+      window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+      window.triggerAnnPulse = function () {
+        nodes.forEach((n) => { n.energy = 0.9; });
+      };
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (!prefersReduced) {
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < 0 || n.x > W) n.vx *= -1;
+            if (n.y < 0 || n.y > H) n.vy *= -1;
+            if (mouse.active && Math.hypot(mouse.x - n.x, mouse.y - n.y) < 160) n.energy = Math.min(1, n.energy + 0.05);
+          }
+          if (n.energy > 0) n.energy = Math.max(0, n.energy - 0.015);
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 175) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(94, 255, 136, ${(1 - d / 175) * (0.14 + Math.max(n.energy, m.energy) * 0.3)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r + n.energy * 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = n.energy > 0.25 ? 'rgba(94, 255, 136, 0.9)' : 'rgba(123, 208, 255, 0.4)';
+          ctx.fill();
+        }
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // 2. 2D Canvas Loss Curve + Run Switcher
+    (function () {
+      const runs = {
+        sae: {
+          name: 'synapse_sae_v4',
+          valLoss: '0.0418',
+          epochs: '48 / 60',
+          acc: '99.2%',
+          opt: 'AdamW (β1=0.9, β2=0.95)',
+          lr: 'CosineWarmup 3e-4',
+          batch: '128',
+          prec: 'bf16-mixed',
+          ckpt: 'ckpt_ep48.safetensors',
+          readout: 'ep:48 | train:0.0361 | val:0.0418',
+          train: [1.48, 1.05, 0.72, 0.48, 0.29, 0.19, 0.128, 0.092, 0.074, 0.058, 0.049, 0.0361],
+          val:   [1.51, 1.12, 0.78, 0.52, 0.31, 0.21, 0.139, 0.104, 0.081, 0.064, 0.054, 0.0418]
+        },
+        snn: {
+          name: 'packet_snn_xdp',
+          valLoss: '0.0684',
+          epochs: '32 / 40',
+          acc: '98.1%',
+          opt: 'SGD Momentum (0.9)',
+          lr: 'StepDecay 1e-3',
+          batch: '256',
+          prec: 'int8-qat',
+          ckpt: 'snn_xdp_ep32.bin',
+          readout: 'ep:32 | train:0.0590 | val:0.0684',
+          train: [1.22, 0.91, 0.64, 0.44, 0.31, 0.22, 0.16, 0.12, 0.095, 0.078, 0.067, 0.059],
+          val:   [1.29, 0.98, 0.70, 0.49, 0.35, 0.26, 0.19, 0.145, 0.112, 0.092, 0.079, 0.0684]
+        },
+        lora: {
+          name: 'quant_lora_awq',
+          valLoss: '0.1120',
+          epochs: '24 / 24',
+          acc: '96.4%',
+          opt: 'AdamW8bit',
+          lr: 'LinearWarmup 2e-4',
+          batch: '64',
+          prec: 'int4-awq',
+          ckpt: 'lora_awq_final.pt',
+          readout: 'ep:24 | train:0.0980 | val:0.1120',
+          train: [1.65, 1.24, 0.94, 0.68, 0.51, 0.38, 0.29, 0.22, 0.17, 0.14, 0.115, 0.098],
+          val:   [1.70, 1.30, 0.99, 0.73, 0.56, 0.43, 0.33, 0.26, 0.20, 0.165, 0.135, 0.112]
+        }
+      };
+
+      const canvas = document.getElementById('lossCurveCanvas');
+      const pulseBtn = document.getElementById('logPulseBtn');
+      let currentKey = 'sae';
+
+      function drawCurve(key) {
+        if (!canvas) return;
+        const data = runs[key];
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        const W = rect.width || 720;
+        const H = rect.height || 288;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.clearRect(0, 0, W, H);
+        const padL = 44, padR = 20, padT = 18, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        // Gridlines
+        ctx.strokeStyle = 'rgba(130, 148, 146, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.font = '11px "Space Mono", monospace';
+        ctx.fillStyle = '#829492';
+        for (let g = 0; g <= 4; g++) {
+          const y = padT + (plotH * g) / 4;
+          ctx.beginPath();
+          ctx.moveTo(padL, y); ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          const val = ((4 - g) * 0.45).toFixed(2);
+          ctx.fillText(val, 6, y + 4);
+        }
+
+        function plotSeries(arr, color) {
+          ctx.beginPath();
+          arr.forEach((v, idx) => {
+            const x = padL + (plotW * idx) / (arr.length - 1);
+            const norm = Math.min(1, Math.max(0, v / 1.8));
+            const y = padT + plotH * (1 - norm);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          arr.forEach((v, idx) => {
+            const x = padL + (plotW * idx) / (arr.length - 1);
+            const norm = Math.min(1, Math.max(0, v / 1.8));
+            const y = padT + plotH * (1 - norm);
+            ctx.beginPath();
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+          });
+        }
+
+        plotSeries(data.val, '#7BD0FF');
+        plotSeries(data.train, '#5EFF88');
+      }
+
+      function selectRun(key) {
+        currentKey = key;
+        const d = runs[key];
+        document.getElementById('kpiRunName').textContent = d.name;
+        document.getElementById('kpiValLoss').textContent = d.valLoss;
+        document.getElementById('kpiEpochs').textContent = d.epochs;
+        document.getElementById('kpiAcc').textContent = d.acc;
+        document.getElementById('chartHeaderTitle').textContent = `loss_curve.plot // ${d.name}`;
+        document.getElementById('chartHoverReadout').textContent = d.readout;
+        document.getElementById('cfgOpt').textContent = d.opt;
+        document.getElementById('cfgLr').textContent = d.lr;
+        document.getElementById('cfgBatch').textContent = d.batch;
+        document.getElementById('cfgPrec').textContent = d.prec;
+        document.getElementById('cfgCkpt').textContent = d.ckpt;
+        drawCurve(key);
+      }
+
+      document.querySelectorAll('.run-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const key = tab.getAttribute('data-run');
+          document.querySelectorAll('.run-tab').forEach((t) => {
+            const act = t === tab;
+            t.setAttribute('aria-selected', act ? 'true' : 'false');
+            t.className = act
+              ? 'run-tab px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-md transition-colors duration-state-change'
+              : 'run-tab px-gutter-md py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-md hover:border-ethiack-green hover:text-ethiack-green transition-colors duration-state-change';
+          });
+          selectRun(key);
+          if (window.triggerAnnPulse) window.triggerAnnPulse();
+        });
+      });
+
+      window.addEventListener('resize', () => drawCurve(currentKey));
+      selectRun('sae');
+
+      if (pulseBtn) pulseBtn.addEventListener('click', () => { if (window.triggerAnnPulse) window.triggerAnnPulse(); });
+    })();
+  </script>
+
+
+</body></html>

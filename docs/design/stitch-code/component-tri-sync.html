@@ -1,0 +1,618 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tri-Sync Control Bridge — neural_shell</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes neonBorderSweep {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .neon-border-wrap {
+      padding: 1.5px;
+      border-radius: 0.5rem;
+      background: linear-gradient(125deg, #5EFF88, #7BD0FF, #143638, #5EFF88, #7BD0FF);
+      background-size: 300% 300%;
+      animation: neonBorderSweep 4s ease infinite;
+    }
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.035) 0px,
+        rgba(94, 255, 136, 0.035) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .neon-border-wrap { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="neon-border-wrap w-full">
+    <div class="bg-surface-container-lowest rounded-[calc(0.5rem-1.5px)] overflow-hidden flex flex-col">
+
+      <!-- Top Sync Status Bar -->
+      <div class="px-gutter-lg py-gutter-md bg-surface-container border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-on-surface">tri_sync_bridge // neural_routing_bus</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm font-label text-label-sm">
+          <span id="syncPillUi" class="px-gutter-sm py-gutter-xs rounded-xs border border-ethiack-green bg-primary-container/30 text-ethiack-green">UI</span>
+          <span class="text-outline">⇄</span>
+          <span id="syncPillShell" class="px-gutter-sm py-gutter-xs rounded-xs border border-outline-variant bg-surface-container-low text-on-surface-variant">SHELL</span>
+          <span class="text-outline">⇄</span>
+          <span id="syncPillAnn" class="px-gutter-sm py-gutter-xs rounded-xs border border-outline-variant bg-surface-container-low text-on-surface-variant">ANN</span>
+          <span class="text-outline ml-gutter-xs">|</span>
+          <span id="activeStateBadge" class="text-synapse-cyan tabular-nums">ROUTE: ~/index • TOPOLOGY: MESH</span>
+        </div>
+      </div>
+
+      <!-- 3-Column Synchronized Control Surface -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-outline-variant">
+
+        <!-- Pane 1: Regular UI & Typography Controls (3 cols) -->
+        <div class="lg:col-span-3 p-gutter-lg flex flex-col gap-gutter-md bg-surface-container-low/40">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-ethiack-green">01 // UI_&amp;_TYPO</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Click any route or topology</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs" id="uiRouteList">
+            <button type="button" data-route="~/index" class="ui-route-btn text-left px-gutter-md py-gutter-sm rounded-sm border border-ethiack-green bg-primary-container/25 font-label text-label-sm text-ethiack-green">~/index</button>
+            <button type="button" data-route="~/projects" class="ui-route-btn text-left px-gutter-md py-gutter-sm rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green">~/projects</button>
+            <button type="button" data-route="~/training-log" class="ui-route-btn text-left px-gutter-md py-gutter-sm rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green">~/training-log</button>
+            <button type="button" data-route="~/blog" class="ui-route-btn text-left px-gutter-md py-gutter-sm rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green">~/blog</button>
+            <button type="button" data-route="~/contact" class="ui-route-btn text-left px-gutter-md py-gutter-sm rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green">~/contact</button>
+          </div>
+
+          <div class="pt-gutter-sm border-t border-outline-variant/60 flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-synapse-cyan">ANN_TOPOLOGY</span>
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <button type="button" data-mode="mesh" class="ui-mode-btn px-gutter-sm py-gutter-xs rounded-xs border border-ethiack-green bg-primary-container/25 font-label text-label-sm text-ethiack-green">mesh</button>
+              <button type="button" data-mode="cluster" class="ui-mode-btn px-gutter-sm py-gutter-xs rounded-xs border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green">cluster</button>
+              <button type="button" data-mode="wave" class="ui-mode-btn px-gutter-sm py-gutter-xs rounded-xs border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green">epoch_wave</button>
+              <button type="button" data-mode="uplink" class="ui-mode-btn px-gutter-sm py-gutter-xs rounded-xs border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green">uplink</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 2: Terminal / Shell (4 cols) -->
+        <div class="lg:col-span-4 p-gutter-lg flex flex-col justify-between gap-gutter-md bg-surface-container-lowest">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-synapse-cyan">02 // TERMINAL_SHELL</span>
+              <span class="font-label text-label-sm text-on-surface-variant">cd / ann / fire</span>
+            </div>
+
+            <div id="bridgeShellLog" class="bg-surface-container border border-outline-variant/70 rounded-sm p-gutter-md font-label text-label-sm text-on-surface-variant flex flex-col gap-gutter-xs min-h-52 max-h-60 overflow-y-auto">
+              <div><span class="text-ethiack-green">$</span> <span class="text-on-surface">sync_bus --init --layers=3</span></div>
+              <div class="text-synapse-cyan">[ok] 3-layer synaptic router mounted (14 neurons, 32 axons)</div>
+              <div class="text-on-surface-variant">Try: cd /projects, ann wave, ann uplink, fire</div>
+            </div>
+
+            <div class="flex flex-wrap gap-gutter-xs">
+              <button type="button" data-cmd="cd /projects" class="shell-chip px-gutter-sm py-gutter-xs bg-surface-container text-ethiack-green border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green">cd /projects</button>
+              <button type="button" data-cmd="cd /training-log" class="shell-chip px-gutter-sm py-gutter-xs bg-surface-container text-synapse-cyan border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green">cd /training-log</button>
+              <button type="button" data-cmd="ann wave" class="shell-chip px-gutter-sm py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green">ann wave</button>
+              <button type="button" data-cmd="fire" class="shell-chip px-gutter-sm py-gutter-xs bg-surface-container text-ethiack-green border border-outline-variant rounded-xs font-label text-label-sm hover:border-ethiack-green">fire</button>
+            </div>
+          </div>
+
+          <form id="bridgeShellForm" class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+            <label for="bridgeShellInput" class="font-label text-label-sm text-ethiack-green shrink-0">~$</label>
+            <input id="bridgeShellInput" type="text" autocomplete="off" placeholder="cd /contact, ann cluster, fire, help..." class="w-full bg-surface-container-lowest border-0 focus:ring-0 p-0 font-label text-label-sm text-on-surface placeholder:text-outline">
+          </form>
+        </div>
+
+        <!-- Pane 3: Functional 3-Layer Interactive ANN Router (5 cols) -->
+        <div class="lg:col-span-5 p-gutter-lg flex flex-col gap-gutter-sm bg-surface-dim">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-ethiack-green">03 // SYNAPTIC_ANN_ROUTER</span>
+            <span id="annHoverReadout" class="font-label text-label-sm text-synapse-cyan tabular-nums">HOVER OR CLICK NEURON</span>
+          </div>
+
+          <div class="relative rounded-sm border border-outline-variant bg-surface-container-lowest overflow-hidden">
+            <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <canvas id="triSyncAnnCanvas" width="420" height="270" class="relative z-10 w-full h-64 block cursor-pointer"></canvas>
+            <div class="relative z-10 px-gutter-md py-gutter-xs bg-surface-container/95 border-t border-outline-variant flex items-center justify-between gap-gutter-sm font-label text-label-sm">
+              <span id="annPayloadPreview" class="text-ethiack-green truncate">PAYLOAD: Index.page█ • 6 modules online</span>
+              <button id="annFireBtn" type="button" class="px-gutter-sm py-gutter-xs bg-surface-container-high text-synapse-cyan border border-outline-variant rounded-xs hover:border-ethiack-green shrink-0">fire_pulse()</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const ROUTES = ['~/index', '~/projects', '~/training-log', '~/blog', '~/contact'];
+      const ROUTE_MODES = {
+        '~/index': 'mesh',
+        '~/projects': 'cluster',
+        '~/training-log': 'wave',
+        '~/blog': 'mesh',
+        '~/contact': 'uplink'
+      };
+      const ROUTE_PAYLOADS = {
+        '~/index': 'PAYLOAD: Index.page█ • 6 modules online',
+        '~/projects': 'PAYLOAD: Modules.layer█ • synapse_probe + 5 repos',
+        '~/training-log': 'PAYLOAD: Logs.stream█ • epoch 42 loss 0.041',
+        '~/blog': 'PAYLOAD: InfoHub.md█ • 4 technical dispatches',
+        '~/contact': 'PAYLOAD: Uplink.ssh█ • ./ssh_jawad encrypted channel'
+      };
+
+      const state = {
+        route: '~/index',
+        mode: 'mesh',
+        source: 'UI',
+        hoveredRoute: null,
+        pulse: 0.6
+      };
+
+      const pillUi = document.getElementById('syncPillUi');
+      const pillShell = document.getElementById('syncPillShell');
+      const pillAnn = document.getElementById('syncPillAnn');
+      const activeBadge = document.getElementById('activeStateBadge');
+      const hoverReadout = document.getElementById('annHoverReadout');
+      const payloadPreview = document.getElementById('annPayloadPreview');
+      const shellLog = document.getElementById('bridgeShellLog');
+      const shellForm = document.getElementById('bridgeShellForm');
+      const shellInput = document.getElementById('bridgeShellInput');
+      const fireBtn = document.getElementById('annFireBtn');
+      const routeBtns = document.querySelectorAll('.ui-route-btn');
+      const modeBtns = document.querySelectorAll('.ui-mode-btn');
+      const shellChips = document.querySelectorAll('.shell-chip');
+
+      function appendLog(text, toneClass) {
+        const line = document.createElement('div');
+        line.className = toneClass || 'text-on-surface-variant';
+        line.textContent = text;
+        shellLog.appendChild(line);
+        shellLog.scrollTop = shellLog.scrollHeight;
+      }
+
+      function highlightPill(pill, active) {
+        if (!pill) return;
+        pill.className = active
+          ? 'px-gutter-sm py-gutter-xs rounded-xs border border-ethiack-green bg-primary-container/30 text-ethiack-green'
+          : 'px-gutter-sm py-gutter-xs rounded-xs border border-outline-variant bg-surface-container-low text-on-surface-variant';
+      }
+
+      // Signal packets traveling along Bezier axons: { fromX, fromY, toX, toY, t, speed, color }
+      const packets = [];
+      function spawnSynapticWave(sourceLabel, targetRoute) {
+        const inputNode = inputNodes.find((n) => n.label === sourceLabel) || inputNodes[0];
+        const targetHub = hubNodes.find((n) => n.route === targetRoute) || hubNodes[0];
+        hiddenNodes.forEach((h, idx) => {
+          packets.push({ from: inputNode, to: h, t: 0, speed: 0.045 + idx * 0.005, color: sourceLabel === 'SHELL' ? '#7BD0FF' : '#5EFF88', next: targetHub });
+        });
+      }
+
+      function dispatchState(next, source, logMsg) {
+        if (next.route && ROUTES.includes(next.route)) {
+          state.route = next.route;
+          if (!next.mode) state.mode = ROUTE_MODES[next.route] || 'mesh';
+        }
+        if (next.mode) state.mode = next.mode;
+        state.source = source;
+        state.pulse = 1;
+
+        highlightPill(pillUi, source === 'UI');
+        highlightPill(pillShell, source === 'SHELL');
+        highlightPill(pillAnn, source === 'ANN');
+
+        activeBadge.textContent = `ROUTE: ${state.route} • TOPOLOGY: ${state.mode.toUpperCase()}`;
+        payloadPreview.textContent = ROUTE_PAYLOADS[state.route] || '';
+
+        routeBtns.forEach((btn) => {
+          const isMatch = btn.dataset.route === state.route;
+          btn.className = isMatch
+            ? 'ui-route-btn text-left px-gutter-md py-gutter-sm rounded-sm border border-ethiack-green bg-primary-container/25 font-label text-label-sm text-ethiack-green'
+            : 'ui-route-btn text-left px-gutter-md py-gutter-sm rounded-sm border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green';
+        });
+
+        modeBtns.forEach((btn) => {
+          const isMatch = btn.dataset.mode === state.mode;
+          btn.className = isMatch
+            ? 'ui-mode-btn px-gutter-sm py-gutter-xs rounded-xs border border-ethiack-green bg-primary-container/25 font-label text-label-sm text-ethiack-green'
+            : 'ui-mode-btn px-gutter-sm py-gutter-xs rounded-xs border border-outline-variant bg-surface-container font-label text-label-sm text-on-surface-variant hover:border-ethiack-green';
+        });
+
+        spawnSynapticWave(source, state.route);
+        if (logMsg) appendLog(logMsg, source === 'ANN' ? 'text-ethiack-green' : 'text-synapse-cyan');
+      }
+
+      routeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dispatchState({ route: btn.dataset.route }, 'UI', `[ui_click] -> ${btn.dataset.route} (ann:${ROUTE_MODES[btn.dataset.route]})`);
+        });
+      });
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dispatchState({ mode: btn.dataset.mode }, 'UI', `[ui_click] ann topology=${btn.dataset.mode}`);
+        });
+      });
+
+      if (fireBtn) {
+        fireBtn.addEventListener('click', () => {
+          dispatchState({ mode: state.mode }, 'ANN', '> synaptic_pulse() fired across 3 layers');
+        });
+      }
+
+      function runShellCommand(raw) {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd) return;
+        appendLog(`$ ${raw.trim()}`, 'text-on-surface');
+        if (cmd === 'clear') { shellLog.innerHTML = ''; return; }
+        if (cmd === 'help') {
+          appendLog('commands: cd /index | cd /projects | cd /training-log | cd /blog | cd /contact | ann mesh|cluster|wave|uplink | fire', 'text-synapse-cyan');
+          return;
+        }
+        if (cmd.startsWith('cd ')) {
+          const target = cmd.slice(3).trim().replace(/^~\//, '/');
+          const mapped = target === '/' || target === '/index' ? '~/index' : `~${target.startsWith('/') ? target : '/' + target}`;
+          if (ROUTES.includes(mapped)) {
+            dispatchState({ route: mapped }, 'SHELL', `[shell] mounted ${mapped} & fired ANN`);
+          } else {
+            appendLog(`zsh: no such route: ${target}`, 'text-error');
+          }
+          return;
+        }
+        if (cmd === 'fire' || cmd === 'ann pulse') { dispatchState({ mode: state.mode }, 'SHELL', '[shell] synaptic forward-pass fired'); return; }
+        if (cmd === 'ann cluster') { dispatchState({ mode: 'cluster' }, 'SHELL', '[shell] ANN topology -> cluster'); return; }
+        if (cmd === 'ann wave') { dispatchState({ mode: 'wave' }, 'SHELL', '[shell] ANN topology -> epoch_wave'); return; }
+        if (cmd === 'ann uplink') { dispatchState({ mode: 'uplink' }, 'SHELL', '[shell] ANN topology -> uplink'); return; }
+        if (cmd === 'ann mesh') { dispatchState({ mode: 'mesh' }, 'SHELL', '[shell] ANN topology -> mesh'); return; }
+        appendLog(`zsh: command not found: ${cmd} (try 'help')`, 'text-error');
+      }
+
+      shellChips.forEach((chip) => chip.addEventListener('click', () => runShellCommand(chip.dataset.cmd)));
+      shellForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runShellCommand(shellInput.value);
+        shellInput.value = '';
+      });
+
+      // 3-Layer Functional Synaptic ANN Canvas
+      const canvas = document.getElementById('triSyncAnnCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      // Layer 1: Input Source Neurons (left)
+      const inputNodes = [
+        { label: 'UI', x: 46, y: 65, r: 7 },
+        { label: 'SHELL', x: 46, y: 135, r: 7 },
+        { label: 'ANN', x: 46, y: 205, r: 7 }
+      ];
+
+      // Layer 2: Hidden Routing Relays (center)
+      const hiddenNodes = [
+        { id: 'H0', baseX: 165, baseY: 50, x: 165, y: 50, r: 5 },
+        { id: 'H1', baseX: 175, baseY: 105, x: 175, y: 105, r: 5 },
+        { id: 'H2', baseX: 165, baseY: 160, x: 165, y: 160, r: 5 },
+        { id: 'H3', baseX: 175, baseY: 215, x: 175, y: 215, r: 5 }
+      ];
+
+      // Layer 3: Output Route Hub Neurons (right)
+      const hubNodes = [
+        { route: '~/index', x: 302, y: 36, r: 8, weight: '0.96' },
+        { route: '~/projects', x: 302, y: 86, r: 8, weight: '0.94' },
+        { route: '~/training-log', x: 302, y: 136, r: 8, weight: '0.91' },
+        { route: '~/blog', x: 302, y: 186, r: 8, weight: '0.88' },
+        { route: '~/contact', x: 302, y: 236, r: 8, weight: '0.97' }
+      ];
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * W,
+          y: ((e.clientY - rect.top) / rect.height) * H
+        };
+      }
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pt = getCanvasPoint(e);
+        let found = null;
+        hubNodes.forEach((h) => {
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= 22) found = h;
+        });
+        state.hoveredRoute = found ? found.route : null;
+        if (hoverReadout) {
+          hoverReadout.textContent = found
+            ? `${found.route} • W:${found.weight}`
+            : 'HOVER OR CLICK NEURON';
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        state.hoveredRoute = null;
+        if (hoverReadout) hoverReadout.textContent = 'HOVER OR CLICK NEURON';
+      });
+
+      canvas.addEventListener('click', (e) => {
+        const pt = getCanvasPoint(e);
+        let hit = null;
+        hubNodes.forEach((h) => {
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= 22) hit = h;
+        });
+        if (hit) {
+          dispatchState({ route: hit.route }, 'ANN', `> neural_jump ${hit.route} (W:${hit.weight})`);
+        } else {
+          dispatchState({ mode: state.mode }, 'ANN', '> synaptic_pulse() triggered');
+        }
+      });
+
+      function drawBezierAxon(a, b, stroke, width) {
+        const cpX = (a.x + b.x) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.bezierCurveTo(cpX, a.y, cpX, b.y, b.x, b.y);
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      function evalBezier(a, b, t) {
+        const cpX = (a.x + b.x) * 0.5;
+        const u = 1 - t;
+        const x = u*u*u*a.x + 3*u*u*t*cpX + 3*u*t*t*cpX + t*t*t*b.x;
+        const y = u*u*u*a.y + 3*u*u*t*a.y + 3*u*t*t*b.y + t*t*t*b.y;
+        return { x, y };
+      }
+
+      let tick = 0;
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Seed initial wave
+      spawnSynapticWave('UI', '~/index');
+
+      function draw() {
+        tick += 0.045;
+        if (state.pulse > 0) state.pulse = Math.max(0, state.pulse - 0.018);
+        ctx.clearRect(0, 0, W, H);
+
+        // Layer column guides (subtle)
+        ctx.font = '9px "Space Mono", monospace';
+        ctx.fillStyle = 'rgba(123, 208, 255, 0.45)';
+        ctx.textAlign = 'center';
+        ctx.fillText('L0:INPUT', 46, 18);
+        ctx.fillText('L1:ROUTER', 170, 18);
+        ctx.fillText('L2:ROUTES', 302, 18);
+
+        // Update hidden relay positions by topology mode
+        hiddenNodes.forEach((h, idx) => {
+          if (prefersReduced) { h.x = h.baseX; h.y = h.baseY; return; }
+          if (state.mode === 'cluster') {
+            h.x = 170 + (idx % 2 === 0 ? -18 : 18);
+            h.y = 82 + Math.floor(idx / 2) * 90 + Math.sin(tick + idx) * 4;
+          } else if (state.mode === 'uplink') {
+            h.x = 185 + Math.cos(tick + idx) * 8;
+            h.y = 145 + (idx - 1.5) * 26;
+          } else if (state.mode === 'wave') {
+            h.x = h.baseX + Math.sin(tick * 2 + idx * 0.9) * 14;
+            h.y = h.baseY + Math.cos(tick * 1.5 + idx) * 8;
+          } else {
+            h.x = h.baseX + Math.sin(tick * 0.8 + idx) * 6;
+            h.y = h.baseY + Math.cos(tick * 0.8 + idx) * 6;
+          }
+        });
+
+        const focusRoute = state.hoveredRoute || state.route;
+
+        // Draw L0 -> L1 axons
+        inputNodes.forEach((inp) => {
+          const isSrc = inp.label === state.source;
+          hiddenNodes.forEach((hid) => {
+            const alpha = isSrc ? 0.34 + state.pulse * 0.25 : 0.1;
+            const col = isSrc ? `rgba(94, 255, 136, ${alpha})` : `rgba(123, 208, 255, ${alpha})`;
+            drawBezierAxon(inp, hid, col, isSrc ? 1.4 : 0.8);
+          });
+        });
+
+        // Draw L1 -> L2 axons
+        hiddenNodes.forEach((hid, idx) => {
+          hubNodes.forEach((hub) => {
+            const isTarget = hub.route === focusRoute;
+            const waveGlow = state.mode === 'wave' ? (Math.sin(tick * 3 - idx) * 0.15 + 0.15) : 0;
+            const alpha = isTarget ? 0.45 + state.pulse * 0.35 + waveGlow : 0.09 + waveGlow * 0.5;
+            const col = isTarget ? `rgba(94, 255, 136, ${Math.min(0.9, alpha)})` : `rgba(123, 208, 255, ${alpha})`;
+            drawBezierAxon(hid, hub, col, isTarget ? 1.6 : 0.8);
+          });
+        });
+
+        // Update & draw traveling synaptic packets
+        for (let i = packets.length - 1; i >= 0; i--) {
+          const p = packets[i];
+          p.t += p.speed;
+          if (p.t >= 1) {
+            if (p.next) {
+              packets.push({ from: p.to, to: p.next, t: 0, speed: 0.055, color: '#5EFF88', next: null });
+            }
+            packets.splice(i, 1);
+            continue;
+          }
+          const pos = evalBezier(p.from, p.to, p.t);
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        }
+
+        // Draw L0 Input Nodes
+        inputNodes.forEach((inp) => {
+          const isSrc = inp.label === state.source;
+          ctx.beginPath();
+          ctx.arc(inp.x, inp.y, inp.r, 0, Math.PI * 2);
+          ctx.fillStyle = isSrc ? '#5EFF88' : '#143638';
+          ctx.fill();
+          ctx.strokeStyle = isSrc ? '#5EFF88' : '#7BD0FF';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.font = '10px "Space Mono", monospace';
+          ctx.fillStyle = isSrc ? '#5EFF88' : '#A9C7C9';
+          ctx.textAlign = 'center';
+          ctx.fillText(inp.label, inp.x, inp.y + 18);
+        });
+
+        // Draw L1 Hidden Relays (hexagonal/diamond feel)
+        hiddenNodes.forEach((h) => {
+          ctx.beginPath();
+          ctx.moveTo(h.x, h.y - h.r - 1);
+          ctx.lineTo(h.x + h.r + 1, h.y);
+          ctx.lineTo(h.x, h.y + h.r + 1);
+          ctx.lineTo(h.x - h.r - 1, h.y);
+          ctx.closePath();
+          ctx.fillStyle = '#0F2528';
+          ctx.fill();
+          ctx.strokeStyle = state.pulse > 0.2 ? '#5EFF88' : '#7BD0FF';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        });
+
+        // Draw L2 Output Route Hubs
+        hubNodes.forEach((h) => {
+          const isActive = h.route === state.route;
+          const isHover = h.route === state.hoveredRoute;
+          const ringR = h.r + (isActive ? 5 + Math.sin(tick * 2.5) * 1.5 : isHover ? 5 : 3);
+          ctx.beginPath();
+          ctx.arc(h.x, h.y, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = isActive ? 'rgba(94, 255, 136, 0.9)' : isHover ? 'rgba(123, 208, 255, 0.85)' : 'rgba(123, 208, 255, 0.35)';
+          ctx.lineWidth = isActive ? 1.8 : 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+          ctx.fillStyle = isActive ? '#5EFF88' : '#143638';
+          ctx.fill();
+          ctx.strokeStyle = isActive ? '#5EFF88' : '#7BD0FF';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.font = '10px "Space Mono", monospace';
+          ctx.fillStyle = isActive ? '#5EFF88' : isHover ? '#7BD0FF' : '#A9C7C9';
+          ctx.textAlign = 'left';
+          ctx.fillText(h.route, h.x + 15, h.y + 3);
+        });
+
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+
+
+</body></html>

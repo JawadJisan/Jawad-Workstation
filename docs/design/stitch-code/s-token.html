@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>neural_shell — /s/ns_9f4a_7d21 (Private Share View)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes blink-cursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .cursor-blink { animation: blink-cursor 1.05s steps(1, end) infinite; }
+    @keyframes neonBorderSweep {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .neon-border-wrap {
+      position: relative;
+      padding: 1.5px;
+      border-radius: 0.5rem;
+      background: linear-gradient(125deg, #5EFF88, #7BD0FF, #143638, #5EFF88, #7BD0FF);
+      background-size: 300% 300%;
+      animation: neonBorderSweep 4s ease infinite;
+      box-shadow: 0 0 26px rgba(94, 255, 136, 0.16), 0 0 12px rgba(123, 208, 255, 0.12);
+    }
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.04) 0px,
+        rgba(94, 255, 136, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-blink, .neon-border-wrap { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <canvas id="annBgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Token-Scoped Share Header -->
+    <header class="sticky top-0 z-30 bg-surface-dim/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html" class="flex items-center gap-gutter-sm group">
+          <span class="material-symbols-outlined text-ethiack-green text-title-lg" aria-hidden="true">terminal</span>
+          <span class="font-label text-label-lg text-on-surface group-hover:text-ethiack-green transition-colors duration-state-change">neural_shell</span>
+          <span class="inline-block w-2.5 h-4 bg-ethiack-green cursor-blink" aria-hidden="true"></span>
+        </a>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm font-label text-label-sm">
+          <span class="px-gutter-sm py-gutter-xs bg-surface-container-high text-synapse-cyan border border-outline-variant rounded-xs">TOKEN: ns_9f4a_7d21</span>
+          <span class="px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-xs">EXPIRES: 5D 14H</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <section class="border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-page-margin py-section-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm font-label text-label-md">
+            <span class="text-synapse-cyan">Private_Share.token█</span>
+            <span class="text-outline">//</span>
+            <span class="text-on-surface-variant">RECIPIENT: AI Safety Lab</span>
+          </div>
+
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-ethiack-green text-balance" data-design-text-token="display-lg">
+            Curated Technical Dossier
+          </h1>
+
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Time-limited private briefing prepared by Jawad. Includes unpublished SAE adversarial probing benchmarks, Q1 2027 availability, and direct contact channel.
+          </p>
+        </div>
+      </section>
+
+      <section class="bg-surface-dim/90 border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-page-margin py-section-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left 8 Columns: Shared Artifacts -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+            <div class="neon-border-wrap">
+              <article class="relative overflow-hidden bg-surface-container-lowest rounded-[calc(0.5rem-1.5px)] p-gutter-xl flex flex-col gap-gutter-md">
+                <div class="ethiack-scanlines absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+                <div class="relative z-10 flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-sm text-ethiack-green">ARTIFACT_01 // PRIVATE_BENCHMARK</span>
+                  <span class="font-label text-label-sm text-synapse-cyan">CONFIDENTIAL</span>
+                </div>
+                <h2 class="relative z-10 font-headline text-headline-md text-ethiack-green" data-design-text-token="headline-md">synapse_probe v1.4 — Internal Red-Team Suite</h2>
+                <p class="relative z-10 font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Evaluated across 1,400 multi-turn jailbreak trajectories on Llama-3-70B and Qwen-2.5-32B: 99.2% recall at 1.8ms prefill hook overhead with 0.4% false-positive rate on benign security prompts.
+                </p>
+                <div class="relative z-10 grid grid-cols-3 gap-gutter-sm pt-gutter-xs font-label text-label-sm">
+                  <div class="bg-surface-container border border-outline-variant rounded-sm p-gutter-sm flex flex-col">
+                    <span class="text-on-surface-variant">RECALL</span>
+                    <span class="text-ethiack-green text-title-lg tabular-nums">99.2%</span>
+                  </div>
+                  <div class="bg-surface-container border border-outline-variant rounded-sm p-gutter-sm flex flex-col">
+                    <span class="text-on-surface-variant">HOOK_P99</span>
+                    <span class="text-synapse-cyan text-title-lg tabular-nums">1.8ms</span>
+                  </div>
+                  <div class="bg-surface-container border border-outline-variant rounded-sm p-gutter-sm flex flex-col">
+                    <span class="text-on-surface-variant">FALSE_POS</span>
+                    <span class="text-on-surface text-title-lg tabular-nums">0.4%</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-sm text-synapse-cyan">ARTIFACT_02 // CURRICULUM_VITAE</span>
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Q1 2027 Executive Summary</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                5+ years shipping adversarial ML probes, Rust/eBPF kernel telemetry, and Firecracker microVM exploit sandboxes. Open to principal applied AI security or systems architecture roles.
+              </p>
+              <div class="pt-gutter-xs">
+                <a href="../cv/CvDesktop.html" class="font-label text-label-sm text-ethiack-green hover:underline">Open Full CV →</a>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right 4 Columns: Token Metadata -->
+          <aside class="lg:col-span-4 bg-surface-container-lowest/95 border border-outline-variant rounded-md overflow-hidden flex flex-col">
+            <div class="px-gutter-md py-gutter-sm bg-surface-container border-b border-outline-variant flex items-center justify-between">
+              <span class="font-label text-label-md text-ethiack-green">SHARE_METADATA</span>
+              <span class="font-label text-label-sm text-synapse-cyan">VERIFIED</span>
+            </div>
+
+            <div class="p-gutter-lg flex flex-col gap-gutter-xs font-label text-label-sm">
+              <div class="flex justify-between border-b border-outline-variant/40 pb-gutter-xs">
+                <span class="text-on-surface-variant">SHARED_BY</span>
+                <span class="text-ethiack-green">jawad@neural_shell</span>
+              </div>
+              <div class="flex justify-between border-b border-outline-variant/40 pb-gutter-xs">
+                <span class="text-on-surface-variant">SIGNING</span>
+                <span class="text-synapse-cyan">HMAC-SHA256</span>
+              </div>
+              <div class="flex justify-between border-b border-outline-variant/40 pb-gutter-xs">
+                <span class="text-on-surface-variant">VIEWS</span>
+                <span class="text-on-surface tabular-nums">12</span>
+              </div>
+              <div class="flex justify-between pt-gutter-xs">
+                <span class="text-on-surface-variant">TTL</span>
+                <span class="text-ethiack-green tabular-nums">5d 14h left</span>
+              </div>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md bg-surface-container border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+              <button id="sharePulseBtn" type="button" class="px-gutter-md py-gutter-xs bg-surface-container-high text-synapse-cyan border border-outline-variant rounded-sm font-label text-label-sm hover:border-ethiack-green">pulse_mesh()</button>
+              <a href="../contact/ContactDesktop.html" class="px-gutter-lg py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm hover:bg-secondary">./ssh_jawad</a>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-surface-container-lowest/95 border-t border-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <span class="font-label text-label-md text-on-surface-variant">jawad@neural_shell // private_share_token</span>
+        <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html" class="font-label text-label-md text-synapse-cyan hover:text-ethiack-green">~/index</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('annBgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      resize(); window.addEventListener('resize', resize);
+      const nodes = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: 2 + Math.random() * 2, energy: 0 }));
+      window.triggerAnnPulse = function () { nodes.forEach((n) => { n.energy = 0.9; }); };
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (!prefersReduced) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > W) n.vx *= -1; if (n.y < 0 || n.y > H) n.vy *= -1; }
+          if (n.energy > 0) n.energy = Math.max(0, n.energy - 0.015);
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j], d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 175) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.strokeStyle = `rgba(94, 255, 136, ${(1 - d / 175) * (0.14 + Math.max(n.energy, m.energy) * 0.3)})`; ctx.lineWidth = 1; ctx.stroke(); }
+          }
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r + n.energy * 1.5, 0, Math.PI * 2); ctx.fillStyle = n.energy > 0.25 ? 'rgba(94, 255, 136, 0.9)' : 'rgba(123, 208, 255, 0.4)'; ctx.fill();
+        }
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+      draw();
+      const pulseBtn = document.getElementById('sharePulseBtn');
+      if (pulseBtn) pulseBtn.addEventListener('click', () => { if (window.triggerAnnPulse) window.triggerAnnPulse(); });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>neural_shell — /dashboard/projects (Workstreams)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ethiack-green': '#5EFF88',
+        'ethiack-bg': '#0B191B',
+        'synapse-cyan': '#7BD0FF',
+        'signal-amber': '#FACC15',
+        'primary': '#FDFFF8',
+        'on-primary': '#003914',
+        'primary-container': '#5EFF88',
+        'on-primary-container': '#003914',
+        'secondary': '#90D797',
+        'on-secondary': '#003914',
+        'secondary-container': '#095524',
+        'on-secondary-container': '#ABF4B2',
+        'tertiary': '#7BD0FF',
+        'on-tertiary': '#00354A',
+        'tertiary-container': '#004C69',
+        'on-tertiary-container': '#C4E7FF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B191B',
+        'on-background': '#D6E5E8',
+        'surface': '#0B191B',
+        'surface-dim': '#071517',
+        'surface-bright': '#2E3C3E',
+        'surface-container-lowest': '#031012',
+        'surface-container-low': '#101E20',
+        'surface-container': '#142224',
+        'surface-container-high': '#1E2C2E',
+        'surface-container-highest': '#293739',
+        'on-surface': '#D6E5E8',
+        'surface-variant': '#253335',
+        'on-surface-variant': '#BBCBB8',
+        'outline': '#869584',
+        'outline-variant': '#3C4A3C',
+        'inverse-surface': '#D6E5E8',
+        'inverse-on-surface': '#101E20',
+        'inverse-primary': '#006E2E',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'terminal-reveal': '280ms',
+        'synapse-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'terminal-reveal': '0ms',
+        'synapse-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'terminal-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'synapse-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes neonBorderSweep {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .neon-border-wrap {
+      position: relative;
+      padding: 1.5px;
+      border-radius: 0.5rem;
+      background: linear-gradient(125deg, #5EFF88, #7BD0FF, #143638, #5EFF88, #7BD0FF);
+      background-size: 300% 300%;
+      animation: neonBorderSweep 4s ease infinite;
+      box-shadow: 0 0 26px rgba(94, 255, 136, 0.16), 0 0 12px rgba(123, 208, 255, 0.12);
+    }
+    .ethiack-scanlines {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(94, 255, 136, 0.04) 0px,
+        rgba(94, 255, 136, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .neon-border-wrap { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <canvas id="annBgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Command Sidebar -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-surface-dim/95 border-r border-outline-variant p-gutter-lg sticky top-0 h-[1024px]" data-stitch-vh="h-[1024px]===h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html" class="flex items-center gap-gutter-sm group">
+          <span class="material-symbols-outlined text-ethiack-green text-title-lg" aria-hidden="true">terminal</span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-lg text-on-surface group-hover:text-ethiack-green transition-colors duration-state-change">neural_shell</span>
+            <span class="font-label text-label-sm text-synapse-cyan">CMD_CENTER // V2</span>
+          </div>
+        </a>
+
+        <nav aria-label="Dashboard navigation" class="flex flex-col gap-gutter-xs font-label text-label-md">
+          <a href="../dashboard/DashboardDesktop.html" class="flex items-center justify-between px-gutter-md py-gutter-sm text-on-surface-variant hover:text-ethiack-green hover:bg-surface-container-low rounded-sm transition-colors duration-state-change">
+            <span>~/dashboard</span>
+            <span class="text-label-sm">HOME</span>
+          </a>
+          <a href="#projects-mgr" class="flex items-center justify-between px-gutter-md py-gutter-sm bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm">
+            <span>~/projects</span>
+            <span class="text-label-sm tabular-nums">06</span>
+          </a>
+          <a href="../dashboard-inbox/DashboardInboxDesktop.html" class="flex items-center justify-between px-gutter-md py-gutter-sm text-on-surface-variant hover:text-ethiack-green hover:bg-surface-container-low rounded-sm transition-colors duration-state-change">
+            <span>~/inbox</span>
+            <span class="text-label-sm text-ethiack-green tabular-nums">03</span>
+          </a>
+          <a href="../training-log/TrainingLogDesktop.html" class="flex items-center justify-between px-gutter-md py-gutter-sm text-on-surface-variant hover:text-ethiack-green hover:bg-surface-container-low rounded-sm transition-colors duration-state-change">
+            <span>~/training</span>
+            <span class="text-label-sm text-synapse-cyan tabular-nums">01</span>
+          </a>
+          <a href="../blog/BlogDesktop.html" class="flex items-center justify-between px-gutter-md py-gutter-sm text-on-surface-variant hover:text-ethiack-green hover:bg-surface-container-low rounded-sm transition-colors duration-state-change">
+            <span>~/blog</span>
+            <span class="text-label-sm text-on-surface-variant tabular-nums">02</span>
+          </a>
+          <a href="../dashboard/DashboardDesktop.html#shares" class="flex items-center justify-between px-gutter-md py-gutter-sm text-on-surface-variant hover:text-ethiack-green hover:bg-surface-container-low rounded-sm transition-colors duration-state-change">
+            <span>~/shares</span>
+            <span class="text-label-sm text-synapse-cyan tabular-nums">04</span>
+          </a>
+          <a href="../login/LoginDesktop.html" class="flex items-center justify-between px-gutter-md py-gutter-sm text-on-surface-variant hover:text-ethiack-green hover:bg-surface-container-low rounded-sm transition-colors duration-state-change">
+            <span>~/security</span>
+            <span class="text-label-sm text-ethiack-green">FIDO2</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-surface-container-low border border-outline-variant/60 rounded-md p-gutter-md flex flex-col gap-gutter-xs font-label text-label-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-ethiack-green">jawad@neural_shell</span>
+          <span class="w-2 h-2 rounded-full bg-ethiack-green" aria-hidden="true"></span>
+        </div>
+        <span class="text-on-surface-variant">PASSKEY // VERIFIED</span>
+        <a href="../portfolio-home-desktop/PublicPortfolioHomeDesktop.html" class="pt-gutter-xs text-synapse-cyan hover:text-ethiack-green transition-colors duration-state-change">← Public Portfolio</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-surface-dim/95 border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm font-label text-label-md">
+            <span class="text-synapse-cyan">Projects.ops█</span>
+            <span class="text-outline">//</span>
+            <span class="text-on-surface-variant">jawad@neural_shell:~/dashboard/projects$ ls -la</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button id="projPulseBtn" type="button" class="px-gutter-md py-gutter-xs bg-surface-container-high text-synapse-cyan border border-outline-variant hover:border-ethiack-green rounded-sm font-label text-label-sm transition-colors duration-state-change">pulse_mesh()</button>
+            <button id="toggleNewProjBtn" type="button" class="px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm hover:bg-secondary transition-colors duration-state-change">+ new_workstream</button>
+          </div>
+        </div>
+      </header>
+
+      <main id="projects-mgr" class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- Quick-Create Workstream Drawer (hidden by default) -->
+        <section id="newProjDrawer" hidden class="neon-border-wrap">
+          <form id="newProjForm" class="bg-surface-container-lowest rounded-[calc(0.5rem-1.5px)] p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ethiack-green">NEW_WORKSTREAM // /dashboard/projects/new</span>
+              <button id="closeNewProjBtn" type="button" class="font-label text-label-sm text-on-surface-variant hover:text-ethiack-green">cancel [esc]</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <input id="newProjSlug" type="text" required placeholder="slug (e.g. neural_waf)" class="px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded-sm font-label text-label-sm text-on-surface focus:border-ethiack-green focus:ring-0">
+              <select id="newProjVis" class="px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded-sm font-label text-label-sm text-on-surface focus:border-ethiack-green focus:ring-0">
+                <option value="PRIVATE">VISIBILITY: PRIVATE</option>
+                <option value="PUBLIC">VISIBILITY: PUBLIC</option>
+                <option value="SHARED">VISIBILITY: SHARED</option>
+              </select>
+              <button type="submit" class="px-gutter-md py-gutter-sm bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm hover:bg-secondary">./create_workstream</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Filter & Search Bar -->
+        <section class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Filter projects by visibility">
+            <button type="button" role="tab" aria-selected="true" data-vis="all" class="vis-tab px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm">all [6]</button>
+            <button type="button" role="tab" aria-selected="false" data-vis="PUBLIC" class="vis-tab px-gutter-md py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm hover:text-ethiack-green">public [3]</button>
+            <button type="button" role="tab" aria-selected="false" data-vis="PRIVATE" class="vis-tab px-gutter-md py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm hover:text-ethiack-green">private [2]</button>
+            <button type="button" role="tab" aria-selected="false" data-vis="SHARED" class="vis-tab px-gutter-md py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm hover:text-ethiack-green">shared [1]</button>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <span class="material-symbols-outlined text-ethiack-green text-body-md absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="projSearch" type="text" placeholder="grep workstream..." class="w-full pl-9 pr-3 py-gutter-xs bg-surface-container-lowest border border-outline-variant rounded-sm font-label text-label-sm text-on-surface placeholder:text-on-surface-variant focus:border-ethiack-green focus:ring-0">
+          </div>
+        </section>
+
+        <!-- Workstreams Ledger (Neon Border Container) -->
+        <section class="neon-border-wrap">
+          <div class="bg-surface-container-lowest rounded-[calc(0.5rem-1.5px)] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse font-label text-label-md">
+                <thead>
+                  <tr class="bg-surface-container border-b border-outline-variant text-on-surface-variant">
+                    <th class="px-gutter-md py-gutter-sm">WORKSTREAM</th>
+                    <th class="px-gutter-md py-gutter-sm">STAGE</th>
+                    <th class="px-gutter-md py-gutter-sm">VISIBILITY</th>
+                    <th class="px-gutter-md py-gutter-sm">COMMIT_SHA</th>
+                    <th class="px-gutter-md py-gutter-sm">UPDATED</th>
+                    <th class="px-gutter-md py-gutter-sm text-right">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="projTableBody">
+                  <tr data-vis="PUBLIC" data-name="synapse_probe" class="proj-row border-b border-outline-variant/50">
+                    <td class="px-gutter-md py-gutter-sm text-ethiack-green">synapse_probe/</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface">PROD v1.4.2</td>
+                    <td class="px-gutter-md py-gutter-sm text-synapse-cyan">PUBLIC</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">8f3a1c9</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2026-12-10</td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../project-detail/ProjectDetailDesktop.html" class="text-ethiack-green hover:underline">Edit →</a></td>
+                  </tr>
+                  <tr data-vis="PUBLIC" data-name="packet_neuron" class="proj-row border-b border-outline-variant/50">
+                    <td class="px-gutter-md py-gutter-sm text-ethiack-green">packet_neuron/</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface">PROD v1.1.0</td>
+                    <td class="px-gutter-md py-gutter-sm text-synapse-cyan">PUBLIC</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">4c2b90e</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2026-12-06</td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../project-detail/ProjectDetailDesktop.html" class="text-ethiack-green hover:underline">Edit →</a></td>
+                  </tr>
+                  <tr data-vis="PUBLIC" data-name="aegis_fuzzer" class="proj-row border-b border-outline-variant/50">
+                    <td class="px-gutter-md py-gutter-sm text-ethiack-green">aegis_fuzzer/</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface">PROD v0.9.4</td>
+                    <td class="px-gutter-md py-gutter-sm text-synapse-cyan">PUBLIC</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">a19d04f</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2026-11-28</td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../project-detail/ProjectDetailDesktop.html" class="text-ethiack-green hover:underline">Edit →</a></td>
+                  </tr>
+                  <tr data-vis="PRIVATE" data-name="neural_shell_cmd" class="proj-row border-b border-outline-variant/50">
+                    <td class="px-gutter-md py-gutter-sm text-on-surface">neural_shell_cmd/</td>
+                    <td class="px-gutter-md py-gutter-sm text-synapse-cyan">ALPHA v2.0</td>
+                    <td class="px-gutter-md py-gutter-sm text-ethiack-green">PRIVATE</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">e71f42a</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2026-12-13</td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../dashboard/DashboardDesktop.html" class="text-synapse-cyan hover:underline">Manage →</a></td>
+                  </tr>
+                  <tr data-vis="PRIVATE" data-name="kernel_sentinel.bpf" class="proj-row border-b border-outline-variant/50">
+                    <td class="px-gutter-md py-gutter-sm text-on-surface">kernel_sentinel.bpf</td>
+                    <td class="px-gutter-md py-gutter-sm text-synapse-cyan">ALPHA v0.5</td>
+                    <td class="px-gutter-md py-gutter-sm text-ethiack-green">PRIVATE</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">9b02e11</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2026-11-19</td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../dashboard/DashboardDesktop.html" class="text-synapse-cyan hover:underline">Manage →</a></td>
+                  </tr>
+                  <tr data-vis="SHARED" data-name="zero_day_replay.rs" class="proj-row">
+                    <td class="px-gutter-md py-gutter-sm text-on-surface">zero_day_replay.rs</td>
+                    <td class="px-gutter-md py-gutter-sm text-synapse-cyan">ALPHA v0.8</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant">SHARED (/s/)</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">5d88c3b</td>
+                    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2026-11-04</td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../dashboard/DashboardDesktop.html#shares" class="text-ethiack-green hover:underline">Share →</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('annBgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resize() {
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      const nodes = Array.from({ length: 36 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+        r: 2 + Math.random() * 2, energy: 0
+      }));
+      window.triggerAnnPulse = function () { nodes.forEach((n) => { n.energy = 0.9; }); };
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (!prefersReduced) {
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < 0 || n.x > W) n.vx *= -1;
+            if (n.y < 0 || n.y > H) n.vy *= -1;
+          }
+          if (n.energy > 0) n.energy = Math.max(0, n.energy - 0.015);
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 175) {
+              ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(94, 255, 136, ${(1 - d / 175) * (0.14 + Math.max(n.energy, m.energy) * 0.3)})`;
+              ctx.lineWidth = 1; ctx.stroke();
+            }
+          }
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r + n.energy * 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = n.energy > 0.25 ? 'rgba(94, 255, 136, 0.9)' : 'rgba(123, 208, 255, 0.4)';
+          ctx.fill();
+        }
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    (function () {
+      const tabs = document.querySelectorAll('.vis-tab');
+      const search = document.getElementById('projSearch');
+      const toggleBtn = document.getElementById('toggleNewProjBtn');
+      const closeBtn = document.getElementById('closeNewProjBtn');
+      const drawer = document.getElementById('newProjDrawer');
+      const form = document.getElementById('newProjForm');
+      const tbody = document.getElementById('projTableBody');
+      const pulseBtn = document.getElementById('projPulseBtn');
+      let activeVis = 'all', q = '';
+
+      function filterRows() {
+        document.querySelectorAll('.proj-row').forEach((r) => {
+          const vOk = activeVis === 'all' || r.getAttribute('data-vis') === activeVis;
+          const qOk = !q || (r.getAttribute('data-name') || '').toLowerCase().includes(q);
+          if (vOk && qOk) r.removeAttribute('hidden');
+          else r.setAttribute('hidden', '');
+        });
+      }
+
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          activeVis = t.getAttribute('data-vis');
+          tabs.forEach((b) => {
+            const act = b === t;
+            b.setAttribute('aria-selected', act ? 'true' : 'false');
+            b.className = act
+              ? 'vis-tab px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container border border-ethiack-green rounded-sm font-label text-label-sm'
+              : 'vis-tab px-gutter-md py-gutter-xs bg-surface-container text-on-surface-variant border border-outline-variant rounded-sm font-label text-label-sm hover:text-ethiack-green';
+          });
+          filterRows();
+          if (window.triggerAnnPulse) window.triggerAnnPulse();
+        });
+      });
+
+      if (search) search.addEventListener('input', (e) => { q = (e.target.value || '').trim().toLowerCase(); filterRows(); });
+      if (toggleBtn && drawer) toggleBtn.addEventListener('click', () => { drawer.removeAttribute('hidden'); });
+      if (closeBtn && drawer) closeBtn.addEventListener('click', () => { drawer.setAttribute('hidden', ''); });
+      if (form && tbody && drawer) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const slug = (document.getElementById('newProjSlug')?.value || 'new_module').trim();
+          const vis = document.getElementById('newProjVis')?.value || 'PRIVATE';
+          const tr = document.createElement('tr');
+          tr.className = 'proj-row border-b border-outline-variant/50';
+          tr.setAttribute('data-vis', vis);
+          tr.setAttribute('data-name', slug);
+          tr.innerHTML = `<td class="px-gutter-md py-gutter-sm text-ethiack-green">${slug}/</td><td class="px-gutter-md py-gutter-sm text-synapse-cyan">ALPHA v0.1</td><td class="px-gutter-md py-gutter-sm text-ethiack-green">${vis}</td><td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">0000001</td><td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">2026-12-14</td><td class="px-gutter-md py-gutter-sm text-right"><span class="text-ethiack-green">Created</span></td>`;
+          tbody.prepend(tr);
+          drawer.setAttribute('hidden', '');
+          form.reset();
+          if (window.triggerAnnPulse) window.triggerAnnPulse();
+        });
+      }
+      if (pulseBtn) pulseBtn.addEventListener('click', () => { if (window.triggerAnnPulse) window.triggerAnnPulse(); });
+    })();
+  </script>
+
+
+</body></html>
