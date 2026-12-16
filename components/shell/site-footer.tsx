@@ -6,6 +6,7 @@ const links = [
   { label: "cv", href: "/cv" },
   { label: "blog", href: "/blog" },
   { label: "contact", href: "/contact" },
+  { label: "privacy", href: "/privacy" },
 ] as const;
 
 export function SiteFooter() {

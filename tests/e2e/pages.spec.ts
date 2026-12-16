@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { commandLinks, navItems } from "@/content/site";
@@ -14,6 +15,7 @@ const routes = [
   "/blog/tags/sample",
   "/cv",
   "/contact",
+  "/privacy",
 ];
 
 for (const route of routes) {
@@ -74,4 +76,19 @@ test("the timeline filter works without JavaScript", async ({ browser }) => {
   await page.getByRole("radio", { name: /^experience/ }).check();
   await expect(release).toBeHidden();
   await context.close();
+});
+
+test("the privacy page is linked from the footer and accessible", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Footer" })
+    .getByRole("link", { name: "privacy" })
+    .click();
+  await expect(page).toHaveURL("/privacy");
+  await expect(
+    page.getByRole("heading", { name: "What this site stores" }),
+  ).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

@@ -13,5 +13,5 @@ A nonce is new for every request, so it needs pages that render for every reques
 
 ## Consequences
 
-- v2 starts with a test of nonces together with `cacheComponents`. If it fails, private pages use the public policy and rely on sanitized Markdown.
+- Next's own guide says nonces don't work with partial prerendering, which `cacheComponents` turns on. v2 therefore starts with a test: does a private layout that renders nothing ahead of time still get its nonces? If not, private pages use the public policy and rely on sanitized Markdown.
 - The two policies must never both apply to a page, because browsers enforce them together.

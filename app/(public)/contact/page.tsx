@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { ContactForm } from "@/components/shell/contact-form";
 import { Card } from "@/components/ui/card";
@@ -42,7 +43,10 @@ export default function ContactPage() {
               <h2 className="font-mono text-label-sm text-signal">YOUR_DATA</h2>
               <p className="text-body-md text-pretty text-text">
                 Your message is stored so I can reply, and deleted after 12
-                months. Your IP address is kept only as a code, to limit spam.
+                months. Your IP address is kept only as a code, to limit spam.{" "}
+                <Link href="/privacy" className="text-signal underline">
+                  More about privacy
+                </Link>
               </p>
             </Card>
             <div className="flex flex-col gap-2 rounded-md border border-line bg-surface-lowest/95 p-4 md:p-6">
