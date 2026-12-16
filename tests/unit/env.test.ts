@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { deployedEnv, localEnv, parseEnv } from "@/lib/schemas/env";
+import { parseEnv } from "@/lib/schemas/env";
 
 const local = {
   DATABASE_URL: "postgresql://user:pass@localhost:5432/db",
@@ -9,12 +9,12 @@ const local = {
   CONTACT_TO_EMAIL: "owner@example.com",
 };
 
-it("lets a development machine run without outside services", () => {
-  expect(parseEnv(localEnv, local).RESEND_API_KEY).toBeUndefined();
+it("runs without outside services when not on Vercel", () => {
+  expect(parseEnv(local).RESEND_API_KEY).toBeUndefined();
 });
 
-it("names every missing variable of a deployed build", () => {
-  expect(() => parseEnv(deployedEnv, { ...local, RESEND_API_KEY: "" })).toThrow(
+it("names every missing variable on Vercel", () => {
+  expect(() => parseEnv({ ...local, VERCEL: "1", RESEND_API_KEY: "" })).toThrow(
     /RESEND_API_KEY[\s\S]*UPSTASH_REDIS_REST_URL[\s\S]*UPSTASH_REDIS_REST_TOKEN/,
   );
 });

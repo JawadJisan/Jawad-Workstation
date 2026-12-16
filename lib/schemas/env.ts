@@ -23,26 +23,23 @@ const services = z.object({
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
 });
 
-/** Everything a deployed build needs. Checked in next.config.ts. */
-export const deployedEnv = always.extend(services.shape);
+const deployedEnv = always.extend(services.shape);
 
 /**
- * On a development machine the outside services are optional: emails go to the
- * terminal and the rate limit counts rows in Postgres.
+ * Anywhere else than on Vercel the outside services are optional: emails go to
+ * the terminal and the rate limit counts rows in Postgres.
  */
-export const localEnv = always.extend(services.partial().shape);
+const localEnv = always.extend(services.partial().shape);
 
 export type Env = z.infer<typeof localEnv>;
 
 /** Empty values in a .env file count as missing. */
-export function parseEnv(
-  schema: typeof deployedEnv | typeof localEnv,
-  values: Record<string, string | undefined>,
-): Env {
+export function parseEnv(values: Record<string, string | undefined>): Env {
   const filled = Object.fromEntries(
     Object.entries(values).filter(([, value]) => value !== ""),
   );
-  const result = schema.safeParse(filled);
+  // Vercel sets VERCEL=1 while it builds and while it runs the app.
+  const result = (filled.VERCEL ? deployedEnv : localEnv).safeParse(filled);
   if (!result.success) {
     throw new Error(
       `Environment variables are missing or wrong (see .env.example):\n${z.prettifyError(result.error)}`,

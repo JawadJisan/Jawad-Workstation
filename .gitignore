@@ -48,3 +48,4 @@ next-env.d.ts
 # prisma client (built by `pnpm db:generate`) and the local database
 /server/db/generated
 /.postgres
+.neon

@@ -10,16 +10,42 @@ How the server side works and what is planned. The reasons are in `docs/adr/`.
 
 ## Run it on your machine
 
-1. Copy `.env.example` to `.env` and fill in the two secrets and your email address.
-2. `pnpm db:dev` starts a local Postgres and applies the migrations. Leave it running.
-3. `pnpm dev` in a second terminal. Without a Resend key, emails are printed there.
+1. Copy `.env.example` to `.env.local` and fill in the two secrets and your email address.
+2. `neon login`, then `neon link --branch dev` and pick this project. This writes the two database addresses into `.env.local` and leaves your other lines alone.
+3. `pnpm dev`. Without a Resend key, emails are printed in the terminal.
 
-`pnpm test` and `pnpm test:e2e` start and delete their own databases. `pnpm build` needs every variable in `.env.example`.
+To work offline, keep the addresses from `.env.example` and leave `pnpm db:dev` running in a second terminal. It starts a local Postgres and applies the migrations.
+
+`pnpm test` and `pnpm test:e2e` start and delete their own databases and never use Neon. Stop `pnpm dev` before `pnpm test:e2e`.
+
+## Neon branches
+
+| Branch | Used by |
+|---|---|
+| `production` | Vercel Production only |
+| `dev` | Your machine |
+| `preview` | Vercel Preview. Create it together with the Vercel project |
+
+- `neon checkout dev` switches the CLI **and** `.env.local` to a branch. Check `NEON_BRANCH` in `.env.local` when in doubt.
+- `pnpm db:deploy` applies migrations to the branch in `.env.local`.
+- `neon.ts` lists the Neon services. After a change, run `neon config plan` and then `neon deploy`. Both act on the checked-out branch.
+
+## Where each variable belongs
+
+| Variable | `.env.local` | Vercel Production | Vercel Preview | CI |
+|---|---|---|---|---|
+| `DATABASE_URL` (pooled, the app) | `dev` | `production` | `preview` | placeholder |
+| `DATABASE_URL_UNPOOLED` (direct, migrations) | `dev` | `production` | `preview` | not needed |
+| `IP_HASH_SECRET`, `CRON_SECRET` | random | other random values | other random values | placeholder |
+| `CONTACT_TO_EMAIL` | your address | your address | your address | placeholder |
+| `RESEND_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | optional | required | required | not needed |
+
+A build on Vercel stops if a required variable is missing. Vercel tells the build where it is with `VERCEL=1`, so leave "Automatically expose System Environment Variables" on.
 
 ## Deploy
 
 - `vercel.json` applies migrations before each build, and runs `/api/cron/daily` at 03:00 UTC.
-- Set every variable from `.env.example` in Vercel, for Production and Preview.
+- Functions run in `cle1`, next to the database in AWS us-east-2. Neon projects can't change region.
 - **Preview must point at its own Neon branch.** Preview builds run migrations too, so with production's address a pull request would change the production database.
 
 ## What differs from the plan

@@ -16,7 +16,7 @@ type Email = {
 export async function sendToOwner({ idempotencyKey, ...email }: Email) {
   const { RESEND_API_KEY, CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL } = env();
 
-  // Only possible on a development machine: see lib/schemas/env.ts.
+  // Not possible on Vercel: see lib/schemas/env.ts.
   if (!RESEND_API_KEY) {
     console.info("[email] no RESEND_API_KEY, not sent:", email);
     return;

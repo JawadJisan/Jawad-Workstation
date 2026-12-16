@@ -4,7 +4,7 @@ import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
-import { deployedEnv, parseEnv } from "./lib/schemas/env";
+import { parseEnv } from "./lib/schemas/env";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -68,6 +68,6 @@ const withMDX = createMDX({
 
 export default function config(phase: string): NextConfig {
   // Stop a build with a missing secret here, not at the first visitor.
-  if (phase === PHASE_PRODUCTION_BUILD) parseEnv(deployedEnv, process.env);
+  if (phase === PHASE_PRODUCTION_BUILD) parseEnv(process.env);
   return withMDX(nextConfig);
 }

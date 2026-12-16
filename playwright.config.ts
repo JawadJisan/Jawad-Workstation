@@ -20,7 +20,9 @@ export default defineConfig({
   webServer: {
     command: "pnpm dev",
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // A server that is already running may be connected to Neon, and the tests
+    // would write their messages there.
+    reuseExistingServer: false,
     timeout: 120_000,
     // No Resend or Redis here: emails are printed, not sent.
     env: {

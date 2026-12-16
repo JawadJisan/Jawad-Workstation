@@ -22,9 +22,6 @@ jobs:
       IP_HASH_SECRET: placeholder-placeholder-placeholder
       CRON_SECRET: placeholder-placeholder-placeholder
       CONTACT_TO_EMAIL: owner@example.com
-      RESEND_API_KEY: placeholder
-      UPSTASH_REDIS_REST_URL: https://example.com
-      UPSTASH_REDIS_REST_TOKEN: placeholder
     steps:
       - uses: actions/checkout@v7
         with:

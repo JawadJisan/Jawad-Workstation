@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["cle1"],
   "buildCommand": "pnpm db:deploy && pnpm build",
   "schedules": {
     "daily": {
