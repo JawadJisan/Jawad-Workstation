@@ -5,7 +5,7 @@ How the server side works today and how to run it. The reasons are in `docs/adr/
 | Part | Phase | State |
 |---|---|---|
 | Contact form, daily job, SEO routes, CI | v1 | Built |
-| Auth, dashboard, sync, share links, apps | v2 | Designed in [backend-v2.md](backend-v2.md), not built |
+| Auth, dashboard, sync, share links, apps | v2 | Auth in progress, the rest designed in [backend-v2.md](backend-v2.md) |
 | AI | v3 | Designed in [backend-v2.md](backend-v2.md), not built |
 
 ## Run it on your machine

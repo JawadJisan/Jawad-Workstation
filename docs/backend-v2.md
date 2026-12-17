@@ -1,8 +1,8 @@
 # Backend design for v2 and v3
 
-Status: designed on 2026-12-16, **not built**. v1 and the setup are in [backend.md](backend.md), the reasons in `docs/adr/`.
+Status: designed on 2026-12-16, **being built** since 2026-12-17. Section 10 shows how far it is. v1 and the setup are in [backend.md](backend.md), the reasons in `docs/adr/`.
 
-Building starts after the v1 launch on 31 December 2026, one slice at a time.
+Everything is due by 12 January 2027. Slices are built one at a time, and the next one starts as soon as the last one is done.
 
 ## 1. System
 
@@ -192,18 +192,18 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 - **Backups:** weekly encrypted `pg_dump` from GitHub Actions, with one tested restore. Required before slice 2 stores real data.
 - **New variables per slice:** `ENCRYPTION_KEY`, `BETTER_AUTH_SECRET` (1); `GITHUB_APP_*` (3); `GOOGLE_CLIENT_*` (4); `BLOB_READ_WRITE_TOKEN` (5); `GEMINI_API_KEY` (v3). All checked in `lib/schemas/env.ts`.
 
-## 10. Build order after launch
+## 10. Build order
 
-| Slice | What works afterwards |
-|---|---|
-| 1 Auth | Sign in with a passkey, step up, recover, see the audit log |
-| 2 Deadlines and tasks | Track Master's applications, tasks and notes; read contact messages |
-| 3 Projects and GitHub | See repos, commits and deployments; edit public projects without a deploy |
-| 4 Calendar | See deadlines from Google Calendar |
-| 5 Profile and share links | Tailored CVs, PDFs, private links per application |
-| 6 Connected apps and training | Live training runs and app cards |
-| 7 Search and blog studio | Ctrl+K, drafts, views and feedback |
-| v3 AI | Ask the network, weekly review |
+| Slice | What works afterwards | State |
+|---|---|---|
+| 1 Auth | Sign in with a passkey, step up, recover, see the audit log | In progress |
+| 2 Deadlines and tasks | Track Master's applications, tasks and notes; read contact messages | Next |
+| 3 Projects and GitHub | See repos, commits and deployments; edit public projects without a deploy | |
+| 4 Calendar | See deadlines from Google Calendar | |
+| 5 Profile and share links | Tailored CVs, PDFs, private links per application | |
+| 6 Connected apps and training | Live training runs and app cards | |
+| 7 Search and blog studio | Ctrl+K, drafts, views and feedback | |
+| v3 AI | Ask the network, weekly review | |
 
 **Each slice is done when:**
 - Its migration has been read and tested on the `dev` branch.
