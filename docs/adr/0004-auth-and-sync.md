@@ -1,6 +1,6 @@
 # 4. Design for auth and sync in v2
 
-Date: 2026-12-16 · Status: accepted, not built. Revised the same day: own TOTP code, hourly sync, calendar table
+Date: 2026-12-16 · Status: accepted. Auth is built, sync is not. Revised the same day: own TOTP code, hourly sync, calendar table
 
 ## Decision
 

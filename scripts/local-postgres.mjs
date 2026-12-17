@@ -85,16 +85,17 @@ export async function startPostgres({ directory, port, persistent }) {
 
 /** Runs the Prisma CLI against one database and returns its output. */
 export function migrate(url, args) {
-  return execFileSync(
-    process.execPath,
-    ["node_modules/prisma/build/index.js", ...args],
-    {
-      encoding: "utf8",
-      env: {
-        ...process.env,
-        DATABASE_URL_UNPOOLED: url,
-        PRISMA_HIDE_UPDATE_MESSAGE: "1",
-      },
+  return runNode(url, ["node_modules/prisma/build/index.js", ...args]);
+}
+
+/** Runs a Node script against one database and returns its output. */
+export function runNode(url, args) {
+  return execFileSync(process.execPath, args, {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      DATABASE_URL_UNPOOLED: url,
+      PRISMA_HIDE_UPDATE_MESSAGE: "1",
     },
-  );
+  });
 }

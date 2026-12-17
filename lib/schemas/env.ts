@@ -9,6 +9,10 @@ const always = z.object({
   IP_HASH_SECRET: secret,
   /** Vercel sends it with every scheduled request. */
   CRON_SECRET: secret,
+  /** Signs the login cookies. */
+  BETTER_AUTH_SECRET: secret,
+  /** Encrypts secrets in the database. 32 bytes, written as 64 hex digits. */
+  ENCRYPTION_KEY: z.string().regex(/^[0-9a-f]{64}$/i, "use 64 hex digits"),
   CONTACT_TO_EMAIL: z.email(),
   /** Resend's shared sender, until there is a domain of our own. */
   CONTACT_FROM_EMAIL: z

@@ -1,11 +1,12 @@
-# neural_shell — CLAUDE.md
+# neural_shell (jawad workstation) — CLAUDE.md
 
 neural_shell is Jawad's portfolio + blog with a terminal + neural-network (ANN) theme,
 plus (later) a private owner-only dashboard that tracks every project and workstream.
 Full spec: `docs/Portfolio_PRD.docx`. Designs: `docs/design/` (Google Stitch exports).
 
-**Current phase: v1 public site — launch 31 Dec 2026.** v1 scope is frozen; anything not
-in v1 (dashboard, auth, sync, AI) goes to the v2/v3 backlog. Don't build it now.
+**Current phase: v2 backend.** The whole project (v1, v2 and v3) is due by 12 January 2027.
+Modules are built one after another, in the order of `docs/backend-v2.md` section 10: finish
+and verify one, then start the next. Each module gets its own branch.
 
 ## Tech stack
 - Next.js (App Router) + TypeScript; Server Components, Server Actions, Route Handlers

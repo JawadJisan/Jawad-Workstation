@@ -1,6 +1,6 @@
 # 3. Static public pages without nonces, private pages with them
 
-Date: 2026-12-16 · Status: accepted, the private part is untested
+Date: 2026-12-16 · Status: accepted. The private part was tested and built on 2026-12-17
 
 ## Decision
 
@@ -13,5 +13,6 @@ A nonce is new for every request, so it needs pages that render for every reques
 
 ## Consequences
 
-- Next's own guide says nonces don't work with partial prerendering, which `cacheComponents` turns on. v2 therefore starts with a test: does a private layout that renders nothing ahead of time still get its nonces? If not, private pages use the public policy and rely on sanitized Markdown.
+- Next's own guide says nonces don't work with partial prerendering, which `cacheComponents` turns on. That holds only for pages with a part that is built ahead of time. A layout that waits for the request before it renders anything, plus `instant = false`, makes the page fully dynamic, and then every script gets its nonce. A production build confirmed it.
+- A private page that renders something ahead of time would lose its nonces, and the browser would block its scripts. `pnpm build` must show `ƒ` for every private page.
 - The two policies must never both apply to a page, because browsers enforce them together.

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, inject, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GET as runDailyJob } from "@/app/api/cron/daily/route";
 import { db } from "@/server/db/client";
@@ -6,14 +6,14 @@ import { takeToken } from "@/server/integrations/rate-limit";
 import { sendToOwner } from "@/server/integrations/resend";
 import { emailMessage, receiveMessage } from "@/server/services/contact";
 
+import { stubEnv } from "./env";
+
 vi.mock("@/server/integrations/resend", () => ({ sendToOwner: vi.fn() }));
 vi.mock("@/server/integrations/rate-limit", () => ({ takeToken: vi.fn() }));
 
+stubEnv();
+
 const CRON_SECRET = "c".repeat(32);
-vi.stubEnv("DATABASE_URL", inject("databaseUrl"));
-vi.stubEnv("IP_HASH_SECRET", "i".repeat(32));
-vi.stubEnv("CRON_SECRET", CRON_SECRET);
-vi.stubEnv("CONTACT_TO_EMAIL", "owner@example.com");
 
 const input = {
   name: "Ada",
@@ -159,7 +159,7 @@ describe("GET /api/cron/daily", () => {
 
     const response = await callDailyJob(`Bearer ${CRON_SECRET}`);
 
-    expect(await response.json()).toEqual({
+    expect(await response.json()).toMatchObject({
       contact: { emailed: 1, failed: 0, deleted: 0 },
     });
     expect(

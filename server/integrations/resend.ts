@@ -7,7 +7,7 @@ import { env } from "@/server/env";
 type Email = {
   subject: string;
   text: string;
-  replyTo: string;
+  replyTo?: string;
   /** Resend sends only one email per key within 24 hours. */
   idempotencyKey: string;
 };

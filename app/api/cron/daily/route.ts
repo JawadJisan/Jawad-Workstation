@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import { env } from "@/server/env";
+import { runAuthUpkeep } from "@/server/services/auth";
 import { runContactUpkeep } from "@/server/services/contact";
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
@@ -14,8 +15,9 @@ export async function GET(request: Request) {
 
   try {
     const contact = await runContactUpkeep();
-    console.info("[cron] daily:", contact);
-    return Response.json({ contact });
+    const auth = await runAuthUpkeep({ kind: "system" });
+    console.info("[cron] daily:", { contact, auth });
+    return Response.json({ contact, auth });
   } catch (error) {
     console.error("[cron] daily failed:", error);
     return Response.json({ error: "failed" }, { status: 500 });
