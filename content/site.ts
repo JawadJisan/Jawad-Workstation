@@ -13,7 +13,7 @@ export const site = {
   owner: "Jawad",
   prompt: "jawad@neural_shell",
   version: "v1",
-  launchDate: "2026-12-31",
+  launchDate: "2027-01-12",
   description:
     "Jawad's portfolio and blog: full-stack web projects, AI/ML learning notes and how they were built.",
 } as const;
@@ -48,13 +48,13 @@ export const contactDetails = [
 export const roadmap = [
   {
     title: "Phase 01 // Public Portfolio & Blog",
-    status: "TARGET: 2026-12-31 • IN PROGRESS",
+    status: "TARGET: 2027-01-12 • IN PROGRESS",
     body: "The public site: projects, blog, training log, CV and contact, in a terminal and neural-network theme.",
     active: true,
   },
   {
     title: "Phase 02 // Private Dashboard",
-    status: "TARGET: 2027-01 • QUEUED",
+    status: "TARGET: 2027-01-12 • IN PROGRESS",
     body: "A private control room that links every project, deployment, deadline and note in one place.",
     active: false,
   },
