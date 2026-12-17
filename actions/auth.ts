@@ -69,7 +69,7 @@ export const removePasskey = ownerAction(
     action: "passkey.remove",
     schema: idInput,
     stepUp: true,
-    entity: ({ id }) => ({ entity: "Passkey", entityId: id }),
+    entity: "Passkey",
   },
   ({ id }, owner) => authService.removePasskey(owner, id),
 );
@@ -78,7 +78,7 @@ export const revokeSession = ownerAction(
   {
     action: "session.revoke",
     schema: idInput,
-    entity: ({ id }) => ({ entity: "Session", entityId: id }),
+    entity: "Session",
   },
   ({ id }, owner) => authService.revokeSession(owner, id),
 );

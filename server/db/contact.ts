@@ -68,3 +68,37 @@ export async function deleteMessagesBefore(date: Date): Promise<number> {
   });
   return count;
 }
+
+/** Newest first. "open" hides spam and archived messages. */
+export function listMessages(
+  view: "open" | "archived" | "spam",
+  limit: number,
+): Promise<ContactMessage[]> {
+  return db().contactMessage.findMany({
+    where: {
+      status:
+        view === "open"
+          ? { in: ["NEW", "READ", "REPLIED"] }
+          : view === "spam"
+            ? "SPAM"
+            : "ARCHIVED",
+    },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+  });
+}
+
+export function countNewMessages(): Promise<number> {
+  return db().contactMessage.count({ where: { status: "NEW" } });
+}
+
+export async function setMessageStatus(
+  id: string,
+  status: ContactMessage["status"],
+): Promise<boolean> {
+  const { count } = await db().contactMessage.updateMany({
+    where: { id },
+    data: { status },
+  });
+  return count === 1;
+}

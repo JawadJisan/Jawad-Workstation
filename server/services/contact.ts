@@ -2,19 +2,23 @@ import "server-only";
 
 import type { ContactField, ContactInput } from "@/lib/schemas/contact";
 import { contactScopes } from "@/lib/schemas/contact-scopes";
-import type { Result } from "@/lib/utils/result";
+import type { MessageStatus } from "@/lib/schemas/work";
+import { fail, type Result } from "@/lib/utils/result";
 import {
   type ContactMessage,
   countMessages,
   createMessage,
   deleteMessagesBefore,
+  listMessages as findMessages,
   listUnsentIds,
   setEmailStatus,
+  setMessageStatus as saveMessageStatus,
   startEmailAttempt,
 } from "@/server/db/contact";
 import { takeToken } from "@/server/integrations/rate-limit";
 import { sendToOwner } from "@/server/integrations/resend";
 
+import { type Actor, allow } from "./actor";
 import { hashIp } from "./ip-hash";
 
 const MINUTE = 60;
@@ -142,4 +146,33 @@ export async function runContactUpkeep() {
   const deleted = await deleteMessagesBefore(cutoff);
 
   return { emailed, failed: unsent.length - emailed, deleted };
+}
+
+export type MessageView = "open" | "archived" | "spam";
+
+/** For the owner. The hashed address stays on the server. */
+export async function listMessages(actor: Actor, view: MessageView) {
+  allow(actor, "owner");
+  const messages = await findMessages(view, 100);
+  return messages.map(
+    ({ id, name, email, scope, body, status, createdAt }) => ({
+      id,
+      name,
+      email,
+      scope: contactScopes.find(({ value }) => value === scope)?.label ?? scope,
+      body,
+      status,
+      createdAt,
+    }),
+  );
+}
+
+export async function setMessageStatus(
+  actor: Actor,
+  { id, status }: { id: string; status: MessageStatus },
+): Promise<Result<null>> {
+  allow(actor, "owner");
+  return (await saveMessageStatus(id, status))
+    ? { ok: true, data: null }
+    : fail("NOT_FOUND", "This message no longer exists.");
 }
