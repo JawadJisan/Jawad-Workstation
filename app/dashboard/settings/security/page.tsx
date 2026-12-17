@@ -12,6 +12,7 @@ import {
   ReplaceTotp,
   RotateBackupCodes,
 } from "@/components/dashboard/security-forms";
+import { Panel } from "@/components/dashboard/panel";
 import { KeyValues } from "@/components/ui/key-values";
 import { container } from "@/components/ui/layout";
 import { PageIntro } from "@/components/ui/page-intro";
@@ -23,15 +24,6 @@ import { getSecurityOverview } from "@/server/services/auth";
 
 export const metadata: Metadata = { title: "Security" };
 export const instant = false;
-
-function Panel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-md border border-line bg-surface-lowest/95 p-4 md:p-6">
-      <h2 className="font-mono text-label-md text-signal">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 function Row({
   title,

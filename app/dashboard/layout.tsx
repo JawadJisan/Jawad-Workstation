@@ -14,6 +14,10 @@ export const instant = false;
 
 const links = [
   { label: "~/dashboard", href: "/dashboard" },
+  { label: "~/tasks", href: "/dashboard/tasks" },
+  { label: "~/workstreams", href: "/dashboard/workstreams" },
+  { label: "~/notes", href: "/dashboard/notes" },
+  { label: "~/messages", href: "/dashboard/messages" },
   { label: "~/security", href: "/dashboard/settings/security" },
 ] as const;
 
@@ -26,7 +30,10 @@ export default async function DashboardLayout({
     <StepUpProvider>
       <PrivateShell
         nav={
-          <nav aria-label="Dashboard" className="flex items-center gap-6">
+          <nav
+            aria-label="Dashboard"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2"
+          >
             {links.map(({ label, href }) => (
               <Link
                 key={href}
