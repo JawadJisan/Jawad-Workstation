@@ -39,7 +39,7 @@ Rules (ESLint already enforces the direction of the layers):
 | `ShareLink.extraItemIds[]` | An array has no foreign keys, so deleted items leave broken ids | Join table `ShareLinkItem` |
 | Priority queue for sync | Serverless memory disappears between runs | A Postgres index is the queue (see Data structures) |
 | Reply to messages (Stitch design) | Resend's shared domain can't send to visitors | `mailto:` + "mark replied" until there is a domain |
-| Nonces on private pages | Next's docs say they don't work with partly static pages | Test first in slice 1. Fallback: the current policy plus sanitized Markdown |
+| Nonces on private pages | Next's docs say they don't work with partly static pages | Tested: they work when a layout waits for the request before it renders anything (ADR 0003) |
 | Design: one link shares one file, with "Copy" later | Decided earlier: a view plus extras, shown once | That decision stands. The list shows label, views and expiry |
 | Design: 8 backup codes; revoking needs TOTP | PRD says 10; revoking should never be slowed down | 10 codes; revoking is instant |
 
@@ -56,6 +56,7 @@ The conventions in [backend.md](backend.md) stay. In addition: projects and note
 | | Totp | encryptedSecret, confirmedAt, lastUsedStep (a code works once) |
 | | BackupCode | codeHash, usedAt. 10 rows |
 | | EnrolmentCode | codeHash, purpose FIRST/RECOVERY, expiresAt, usedAt |
+| | AuthAttempt | kind, source, createdAt. Guesses, written before the code is checked |
 | | AuditLog | actor, action, entity, entityId, outcome, ipHash, userAgent, createdAt. Trigger blocks UPDATE and DELETE |
 | **M3 work** | Project | slug, name, type, status, visibility, summary, tags[], role, stack[], lastActivityAt, staleAfterDays, archivedAt |
 | | Link | projectId, kind, url, label |
@@ -82,6 +83,8 @@ The conventions in [backend.md](backend.md) stay. In addition: projects and note
 
 ## 4. Auth
 
+**Built.** How to use it is in [backend.md](backend.md).
+
 Better Auth 1.7 with `@better-auth/passkey`. One owner, no sign-up, no passwords.
 
 **Sign in** (`/login`)
@@ -91,7 +94,7 @@ Better Auth 1.7 with `@better-auth/passkey`. One owner, no sign-up, no passwords
 
 **Every private request:** `proxy.ts` redirects if there is no cookie (convenience only) → `requireOwner()` loads the session, checks 7 days absolute and 12 hours idle, and checks that TOTP is set up → the service checks the actor. `lastSeenAt` is written at most every 5 minutes.
 
-**First setup:** `pnpm owner:enrol` prints a 15-minute, single-use code → `/login/enrol` registers passkey 1 → sign in → `/login/setup` forces TOTP, 10 backup codes and a second passkey prompt before the dashboard opens.
+**First setup:** `pnpm owner:enrol` prints a 15-minute, single-use code → `/login/enrol` puts it in an HttpOnly cookie, so it never appears in an address → passkey 1 → sign in → `/login/setup` forces TOTP, 10 backup codes and a second passkey prompt before the dashboard opens.
 
 **Step-up:** an action returns `STEP_UP_REQUIRED` → a modal asks for the 6-digit code → `stepUpUntil = now + 10 min` → the action runs again. A backup code also works, so a lost phone can be replaced.
 
@@ -99,9 +102,9 @@ Better Auth 1.7 with `@better-auth/passkey`. One owner, no sign-up, no passwords
 |---|---|
 | Add or remove a passkey, change TOTP, new backup codes, connect a provider, export, delete a project, create or rotate an app key, share private items | Everything else, and every *revoke* |
 
-**Recovery** (`/login/recovery`): backup code first; only if it matches is TOTP checked → a recovery enrolment code → new passkey. All sessions end, and the owner gets an email. Attempts are written to Postgres *before* checking, so parallel guesses can't slip past the limit: 5 an hour per visitor. Lost everything: run `pnpm owner:enrol` on a machine with the database address.
+**Recovery** (`/login/recovery`): backup code first; only if it matches is TOTP checked → a recovery enrolment code → new passkey. All sessions end, and the owner gets an email. Attempts are written to Postgres *before* checking, so parallel guesses can't slip past the limit: 5 an hour per visitor and 20 an hour in total. Step-up allows 5 tries per 10 minutes and 20 a day. Lost everything: run `pnpm owner:enrol` on a machine with the database address. It also resets TOTP and the backup codes.
 
-**Better Auth endpoints:** only sign-in, passkey registration, sign-out and get-session are reachable. The rest go in `disabledPaths`. Registration also needs a step-up or an enrolment code (`hooks.before`). The last passkey can't be removed.
+**Better Auth endpoints:** `app/api/auth` has a list of allowed paths: sign-in and passkey registration, two each. Everything else answers 404, also after an update of the library. Sign-out is our own action, and answers never contain the session token. Registration also needs a step-up or an enrolment code (`hooks.before`). The last passkey can't be removed.
 
 ## 5. Route Handlers
 
@@ -110,7 +113,7 @@ Better Auth 1.7 with `@better-auth/passkey`. One owner, no sign-up, no passwords
 | `GET /api/health` | v1, built | Anyone | Static, no database |
 | `GET /api/cron/daily` | v1, built | `CRON_SECRET` | Upkeep: email retries, deletions; later stale projects and log clean-up |
 | `/rss.xml`, `/sitemap.xml`, `/robots.txt`, share images | v1, built | Anyone | Static |
-| `/api/auth/[...all]` | v2 | Public, rate limited | Better Auth, allowed paths only |
+| `/api/auth/[...all]` | v2, built | Public, rate limited | Better Auth, allowed paths only |
 | `GET /api/cron/sync` | v2 | `CRON_SECRET` | Hourly sync |
 | `POST /api/webhooks/github` | v2 | GitHub signature | Push, issues, pull requests, repositories, deployments |
 | `GET /api/oauth/google/callback` | v2 | Owner + state + PKCE | Saves the calendar connection |
@@ -133,7 +136,7 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 | File | Actions (★ = step-up) | Slice |
 |---|---|---|
 | `contact` | sendMessage (public, built) | v1 |
-| `auth` | verifyStepUp, recover (public), startTotp★, confirmTotp, rotateBackupCodes★, removePasskey★, revokeSession, signOutEverywhere | 1 |
+| `auth` | enrol (public), recover (public), verifyStepUp, startTotp★, confirmTotp, rotateBackupCodes★, removePasskey★, revokeSession, signOut, signOutEverywhere (built) | 1 |
 | `tasks` | create, update, setStatus, reschedule, delete | 2 |
 | `workstreams`, `notes` | create, update, archive, linkProject | 2 |
 | `messages` | setStatus | 2 |
@@ -196,7 +199,7 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 
 | Slice | What works afterwards | State |
 |---|---|---|
-| 1 Auth | Sign in with a passkey, step up, recover, see the audit log | In progress |
+| 1 Auth | Sign in with a passkey, step up, recover, see the audit log | Built, plain pages |
 | 2 Deadlines and tasks | Track Master's applications, tasks and notes; read contact messages | Next |
 | 3 Projects and GitHub | See repos, commits and deployments; edit public projects without a deploy | |
 | 4 Calendar | See deadlines from Google Calendar | |
@@ -210,7 +213,7 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 - Integration tests run on a real Postgres and browser tests cover the main flow.
 - The guard test passes: it lists every file in `actions/` and `app/api/private/` and proves each one refuses a signed-out caller.
 
-Slice 1 starts with two tests: a passkey *without* user verification must be refused, and nonces on private pages. From slice 3 on, the CI build needs its temporary Postgres, because public pages then read from the database.
+The guard test is `tests/integration/guard.test.ts`. From slice 3 on, the CI build needs its temporary Postgres, because public pages then read from the database.
 
 ## 11. Data structures and algorithms
 

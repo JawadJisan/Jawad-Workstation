@@ -1,5 +1,13 @@
 import { Secret, TOTP } from "otpauth";
-import { afterEach, beforeEach, describe, expect, inject, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  inject,
+  it,
+  vi,
+} from "vitest";
 
 import { db } from "@/server/db/client";
 import { sendToOwner } from "@/server/integrations/resend";

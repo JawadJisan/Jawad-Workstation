@@ -22,6 +22,10 @@ type OwnerOptions<Schema extends z.ZodType> = {
   entity?: (input: z.output<Schema>) => { entity: string; entityId: string };
 };
 
+/** An action without input is called without arguments. */
+type Input<Schema extends z.ZodType> =
+  undefined extends z.input<Schema> ? [] : [input: z.input<Schema>];
+
 const UNEXPECTED = fail("UPSTREAM", "Something went wrong. Try again.");
 
 /**
@@ -32,7 +36,7 @@ export function ownerAction<Schema extends z.ZodType, Data>(
   options: OwnerOptions<Schema>,
   run: (input: z.output<Schema>, owner: OwnerActor) => Promise<Result<Data>>,
 ) {
-  return async (input: z.input<Schema>): Promise<Result<Data>> => {
+  return async (...[input]: Input<Schema>): Promise<Result<Data>> => {
     const requestHeaders = await headers();
     const owner = await ownerFrom(requestHeaders);
     if (!owner || (!owner.totpReady && !options.duringSetup)) {
@@ -70,7 +74,7 @@ export function publicAction<Schema extends z.ZodType, Data>(
   options: { action: string; schema: Schema },
   run: (input: z.output<Schema>, visitor: Visitor) => Promise<Result<Data>>,
 ) {
-  return async (input: z.input<Schema>): Promise<Result<Data>> => {
+  return async (...[input]: Input<Schema>): Promise<Result<Data>> => {
     const parsed = options.schema.safeParse(input);
     if (!parsed.success) {
       return fail("VALIDATION", parsed.error.issues[0].message);

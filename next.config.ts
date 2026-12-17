@@ -5,29 +5,15 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 import { parseEnv } from "./lib/schemas/env";
-
-const isDev = process.env.NODE_ENV === "development";
-
-/**
- * Static pages can't carry a nonce, so inline scripts are allowed here. The
- * private pages in v2 get a stricter policy with nonces. See docs/adr.
- */
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  // React needs eval for its error overlay in development only.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "font-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
-].join("; ");
+import { contentSecurityPolicy } from "./lib/utils/csp";
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+  // Static pages can't carry a nonce, so inline scripts are allowed here. The
+  // private pages get a stricter policy in proxy.ts. See docs/adr/0003.
+  {
+    key: "Content-Security-Policy",
+    value: contentSecurityPolicy("'unsafe-inline'"),
+  },
   {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains",
