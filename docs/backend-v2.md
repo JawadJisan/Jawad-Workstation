@@ -137,9 +137,9 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 |---|---|---|
 | `contact` | sendMessage (public, built) | v1 |
 | `auth` | enrol (public), recover (public), verifyStepUp, startTotp★, confirmTotp, rotateBackupCodes★, removePasskey★, revokeSession, signOut, signOutEverywhere (built) | 1 |
-| `tasks` | create, update, setStatus, reschedule, delete | 2 |
-| `workstreams`, `notes` | create, update, archive, linkProject | 2 |
-| `messages` | setStatus | 2 |
+| `tasks` | create, update, setStatus, reschedule, delete (built) | 2 |
+| `workstreams`, `notes` | create, update, archive (built); linkProject comes with projects | 2, 3 |
+| `messages` | setStatus (built) | 2 |
 | `projects` | create, update, setVisibility, archive, delete★, addLink, removeLink | 3 |
 | `inbox` | accept (new or existing project), ignore | 3 |
 | `integrations` | connect★, disconnect, syncNow | 3, 4 |
@@ -192,7 +192,7 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 - **Outgoing calls to app status pages:** HTTPS only, no private addresses, 3 seconds, 64 KB.
 - **Rate limits** reuse `takeToken` in `server/integrations/rate-limit.ts`. Passkey sign-in stays open if Redis is down; recovery counts in Postgres.
 - **Email alerts:** new passkey, recovery used, sync failing. They reuse `sendToOwner`.
-- **Backups:** weekly encrypted `pg_dump` from GitHub Actions, with one tested restore. Required before slice 2 stores real data.
+- **Backups:** built, see [backend.md](backend.md#backups). Every backup is restored once before it is encrypted. Has to be set up before real data goes in.
 - **New variables per slice:** `ENCRYPTION_KEY`, `BETTER_AUTH_SECRET` (1); `GITHUB_APP_*` (3); `GOOGLE_CLIENT_*` (4); `BLOB_READ_WRITE_TOKEN` (5); `GEMINI_API_KEY` (v3). All checked in `lib/schemas/env.ts`.
 
 ## 10. Build order
@@ -200,8 +200,8 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 | Slice | What works afterwards | State |
 |---|---|---|
 | 1 Auth | Sign in with a passkey, step up, recover, see the audit log | Built, plain pages |
-| 2 Deadlines and tasks | Track Master's applications, tasks and notes; read contact messages | Next |
-| 3 Projects and GitHub | See repos, commits and deployments; edit public projects without a deploy | |
+| 2 Deadlines and tasks | Track Master's applications, tasks and notes; read contact messages | Built, plain pages |
+| 3 Projects and GitHub | See repos, commits and deployments; edit public projects without a deploy | Next |
 | 4 Calendar | See deadlines from Google Calendar | |
 | 5 Profile and share links | Tailored CVs, PDFs, private links per application | |
 | 6 Connected apps and training | Live training runs and app cards | |

@@ -1,0 +1,33 @@
+name: Backup
+
+# Setup and restore: "Backups" in docs/backend.md.
+on:
+  schedule:
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    # Skipped until the public key is set.
+    if: vars.BACKUP_RECIPIENT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - run: bash scripts/backup.sh "neural-shell-$(date -u +%F).dump.age"
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          RECIPIENT: ${{ vars.BACKUP_RECIPIENT }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: backup
+          path: "*.dump.age"
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
