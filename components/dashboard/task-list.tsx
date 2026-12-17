@@ -109,6 +109,9 @@ export function TaskItem({
   const late = open && isPast(task);
   const area = task.workstream?.name ?? task.project?.name;
   const { id, projectId, workstreamId, parentId } = task;
+  const deleteLabel = parentId
+    ? "delete for good"
+    : "delete for good, with sub-tasks";
   // The area of an archived workstream has to stay selectable.
   const choices =
     task.workstream &&
@@ -155,7 +158,7 @@ export function TaskItem({
             id,
             status: open ? "DONE" : "TODO",
           })}
-          label={`${open ? "Finish" : "Reopen"} ${task.title}`}
+          label={`${open ? "done" : "reopen"}: ${task.title}`}
         >
           {open ? "done" : "reopen"}
         </ActionButton>
@@ -190,9 +193,9 @@ export function TaskItem({
           <div className="flex">
             <ActionButton
               action={deleteTask.bind(null, { id })}
-              label={`Delete ${task.title} for good, with its sub-tasks`}
+              label={`${deleteLabel}: ${task.title}`}
             >
-              {parentId ? "delete for good" : "delete for good, with sub-tasks"}
+              {deleteLabel}
             </ActionButton>
           </div>
         </div>

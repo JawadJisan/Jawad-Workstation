@@ -9,7 +9,7 @@ import { Secret, TOTP } from "otpauth";
 import pg from "pg";
 
 import { runNode } from "../../scripts/local-postgres.mjs";
-import { DATABASE_PORT } from "./global-setup";
+import { DATABASE } from "./global-setup";
 
 // There is one owner, so these tests build on each other.
 test.describe.configure({ mode: "serial", timeout: 60_000 });
@@ -17,7 +17,6 @@ test.describe.configure({ mode: "serial", timeout: 60_000 });
 // `pnpm dev` builds each page at its first visit, which can take a while.
 const expect = baseExpect.configure({ timeout: 20_000 });
 
-const DATABASE = `postgresql://postgres:postgres@localhost:${DATABASE_PORT}/neural_shell`;
 const SIGN_IN = "./authenticate_passkey";
 
 let page: Page;

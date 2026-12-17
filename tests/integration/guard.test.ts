@@ -37,26 +37,31 @@ beforeAll(async () => {
   await db().$executeRaw`TRUNCATE "AuditLog"`;
 });
 
-it("every private action refuses a signed-out caller", async () => {
-  const seen = new Set<string>();
-  for (const [file, load] of Object.entries(actions)) {
-    for (const [name, action] of Object.entries(await load())) {
-      const id = `${file.replace("../../", "")} ${name}`;
-      seen.add(id);
-      if (PUBLIC.has(id)) continue;
-      expect(await action({ id: "x", code: "123456" }), id).toMatchObject({
-        ok: false,
-        error: { code: "UNAUTHENTICATED" },
-      });
+// Loads every action with all it needs, which is slow the first time.
+it(
+  "every private action refuses a signed-out caller",
+  { timeout: 60_000 },
+  async () => {
+    const seen = new Set<string>();
+    for (const [file, load] of Object.entries(actions)) {
+      for (const [name, action] of Object.entries(await load())) {
+        const id = `${file.replace("../../", "")} ${name}`;
+        seen.add(id);
+        if (PUBLIC.has(id)) continue;
+        expect(await action({ id: "x", code: "123456" }), id).toMatchObject({
+          ok: false,
+          error: { code: "UNAUTHENTICATED" },
+        });
+      }
     }
-  }
-  // The list above can't hide a renamed action, and no file was missed.
-  expect([...PUBLIC].filter((id) => !seen.has(id))).toEqual([]);
-  expect(new Set([...seen].map((id) => id.split(" ")[0]))).toEqual(
-    new Set(filesIn("actions")),
-  );
-  expect(await db().auditLog.count()).toBe(0);
-});
+    // The list above can't hide a renamed action, and no file was missed.
+    expect([...PUBLIC].filter((id) => !seen.has(id))).toEqual([]);
+    expect(new Set([...seen].map((id) => id.split(" ")[0]))).toEqual(
+      new Set(filesIn("actions")),
+    );
+    expect(await db().auditLog.count()).toBe(0);
+  },
+);
 
 it("every private route handler refuses a signed-out caller", async () => {
   for (const [file, load] of Object.entries(handlers)) {

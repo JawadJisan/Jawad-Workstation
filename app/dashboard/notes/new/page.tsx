@@ -29,6 +29,7 @@ export default async function NewNotePage({
       </div>
       <Panel title="EDITOR">
         <NoteEditor
+          key={String(workstream)}
           areas={areas}
           workstreamId={typeof workstream === "string" ? workstream : undefined}
         />

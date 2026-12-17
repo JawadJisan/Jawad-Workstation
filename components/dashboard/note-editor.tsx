@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { createNote, updateNote } from "@/actions/notes";
 import { SelectField } from "@/components/ui/select-field";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
+import { openFresh } from "@/lib/utils/open-fresh";
 
 import { ActionForm } from "./action-form";
 
@@ -24,7 +24,6 @@ type NoteEditorProps = {
 };
 
 export function NoteEditor({ note, workstreamId, areas }: NoteEditorProps) {
-  const router = useRouter();
   // The version this text is based on. Not taken from newer props: those may
   // contain a change from another tab that was never shown in the fields.
   const [version, setVersion] = useState(note?.version);
@@ -69,7 +68,9 @@ export function NoteEditor({ note, workstreamId, areas }: NoteEditorProps) {
     <ActionForm
       action={createNote}
       submit="./create_note"
-      onSaved={({ id }) => router.push(`/dashboard/notes/${id}`)}
+      // Next keeps pages in the background. A full load drops this form, so
+      // the same note can't be created twice by going back to it.
+      onSaved={({ id }) => openFresh(`/dashboard/notes/${id}`)}
     >
       {fields}
     </ActionForm>

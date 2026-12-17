@@ -10,6 +10,9 @@ export type NoteData = Pick<
   "title" | "body" | "workstreamId" | "projectId"
 >;
 
+/** Prisma passes these on as wildcards, so "100%" would match "100 ideas". */
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, "\\$&");
+
 /** Without the text, which can be long. */
 export function listNotes(options: {
   search?: string;
@@ -18,7 +21,10 @@ export function listNotes(options: {
   limit: number;
 }) {
   const { search, workstreamId, archived = false, limit } = options;
-  const contains = { contains: search, mode: "insensitive" } as const;
+  const contains = {
+    contains: search && escapeLike(search),
+    mode: "insensitive",
+  } as const;
   const where: Prisma.NoteWhereInput = {
     workstreamId,
     archivedAt: archived ? { not: null } : null,
