@@ -14,5 +14,5 @@ A nonce is new for every request, so it needs pages that render for every reques
 ## Consequences
 
 - Next's own guide says nonces don't work with partial prerendering, which `cacheComponents` turns on. That holds only for pages with a part that is built ahead of time. A layout that waits for the request before it renders anything, plus `instant = false`, makes the page fully dynamic, and then every script gets its nonce. A production build confirmed it.
-- A private page that renders something ahead of time would lose its nonces, and the browser would block its scripts. `pnpm build` must show `ƒ` for every private page.
+- A private page that renders something ahead of time would lose its nonces, and the browser would block its scripts. `pnpm build` must show `ƒ` for every private page. Pages with a parameter, such as `/dashboard/notes/[id]`, show `◐` because their values are unknown at build time. That is fine as long as their `.html` file in `.next/server/app/dashboard` is empty.
 - The two policies must never both apply to a page, because browsers enforce them together.
