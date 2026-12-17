@@ -29,6 +29,8 @@ export default defineConfig({
       DATABASE_URL: `postgresql://postgres:postgres@localhost:${DATABASE_PORT}/neural_shell`,
       IP_HASH_SECRET: "only-for-tests-only-for-tests-only",
       CRON_SECRET: "only-for-tests-only-for-tests-only",
+      BETTER_AUTH_SECRET: "only-for-tests-only-for-tests-only",
+      ENCRYPTION_KEY: "0".repeat(64),
       CONTACT_TO_EMAIL: "owner@example.com",
       RESEND_API_KEY: "",
       UPSTASH_REDIS_REST_URL: "",

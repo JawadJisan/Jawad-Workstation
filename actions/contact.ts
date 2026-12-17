@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 
 import { type ContactField, contactInput } from "@/lib/schemas/contact";
+import { clientIp } from "@/lib/utils/client-ip";
 import type { Failure } from "@/lib/utils/result";
 import { emailMessage, receiveMessage } from "@/server/services/contact";
 
@@ -49,11 +50,7 @@ export async function sendMessage(
     };
   }
 
-  // Vercel sets this header itself, so a visitor can't choose the value.
-  const forwarded = (await headers()).get("x-forwarded-for");
-  const ip = forwarded?.split(",")[0]?.trim() || "unknown";
-
-  const result = await receiveMessage(input.data, ip);
+  const result = await receiveMessage(input.data, clientIp(await headers()));
   if (!result.ok) return { status: "failed", error: result.error, values };
 
   const { id } = result.data;

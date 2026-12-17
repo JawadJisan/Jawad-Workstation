@@ -31,12 +31,21 @@ const integrations = {
   message: "Only services may call outside providers.",
 };
 
+const auth = {
+  group: ["**/server/auth/*"],
+  message: "Only pages, actions and route handlers check who is signed in.",
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   layer(
-    ["{app,actions,components}/**/*.{ts,tsx}"],
+    ["{app,actions}/**/*.{ts,tsx}"],
     [prismaClient, database, integrations],
+  ),
+  layer(
+    ["components/**/*.{ts,tsx}"],
+    [prismaClient, database, integrations, auth],
   ),
   layer(
     ["{lib,content}/**/*.{ts,tsx}"],
@@ -52,6 +61,7 @@ const eslintConfig = defineConfig([
     ["server/services/**/*.ts"],
     [
       prismaClient,
+      auth,
       {
         group: ["react", "react-dom", "next", "next/*"],
         message: "Services know nothing about HTTP or React.",
@@ -62,7 +72,13 @@ const eslintConfig = defineConfig([
     ["server/{db,integrations}/**/*.ts"],
     [
       {
-        group: ["**/server/services/*", "react", "next", "next/*"],
+        group: [
+          "**/server/services/*",
+          "**/server/auth/*",
+          "react",
+          "next",
+          "next/*",
+        ],
         message: "This layer can't depend on the layers above it.",
       },
     ],

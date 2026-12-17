@@ -46,3 +46,165 @@ model ContactMessage {
   @@index([status, createdAt])
   @@index([emailStatus, createdAt])
 }
+
+// ---------------------------------------------------------------------------
+// Login. The first five tables belong to Better Auth: it decides their fields.
+// ---------------------------------------------------------------------------
+
+/// The owner. A unique index in the migration allows only one row.
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  sessions      Session[]
+  accounts      Account[]
+  passkeys      Passkey[]
+}
+
+model Session {
+  id        String        @id
+  token     String        @unique
+  expiresAt DateTime      @db.Timestamptz(3)
+  /// Always empty: we never store addresses.
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  state     SessionState?
+
+  @@index([userId])
+}
+
+/// Not used, because there are no passwords or social logins. Better Auth
+/// expects the table.
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Passkey challenges, each valid for 5 minutes and one use.
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String
+  credentialID String    @unique
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  aaguid       String?
+  createdAt    DateTime? @default(now()) @db.Timestamptz(3)
+  /// Ours, not Better Auth's.
+  lastUsedAt   DateTime? @db.Timestamptz(3)
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// What we know about a session. Better Auth never touches it, so a client
+/// can't change it through one of its endpoints.
+model SessionState {
+  sessionId   String    @id
+  session     Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  lastSeenAt  DateTime  @default(now()) @db.Timestamptz(3)
+  stepUpUntil DateTime? @db.Timestamptz(3)
+}
+
+/// One confirmed row, and one more while the owner sets up a new device.
+model Totp {
+  id              String    @id
+  encryptedSecret String
+  confirmedAt     DateTime? @db.Timestamptz(3)
+  /// The 30-second step of the last accepted code, so each code works once.
+  lastUsedStep    Int       @default(0)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+model BackupCode {
+  id        String    @id @default(cuid())
+  codeHash  String    @unique
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+enum EnrolmentPurpose {
+  FIRST
+  RECOVERY
+}
+
+/// Allows one passkey to be registered without a session.
+model EnrolmentCode {
+  id        String           @id @default(cuid())
+  codeHash  String           @unique
+  purpose   EnrolmentPurpose
+  expiresAt DateTime         @db.Timestamptz(3)
+  usedAt    DateTime?        @db.Timestamptz(3)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+}
+
+/// Guesses at a code, written before the code is checked.
+model AuthAttempt {
+  id        String   @id @default(cuid())
+  /// "recovery" or "step-up".
+  kind      String
+  /// The hashed address or the session that guesses.
+  source    String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([kind, createdAt])
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+}
+
+/// Append-only: a trigger in the migration blocks updates and deletes.
+model AuditLog {
+  id        String       @id @default(cuid())
+  /// visitor, owner, system, app or agent.
+  actor     String
+  /// For example "passkey.remove".
+  action    String
+  entity    String?
+  entityId  String?
+  outcome   AuditOutcome
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt, id])
+  @@index([action, createdAt])
+}

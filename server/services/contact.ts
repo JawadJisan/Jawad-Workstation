@@ -1,7 +1,5 @@
 import "server-only";
 
-import { createHmac } from "node:crypto";
-
 import type { ContactField, ContactInput } from "@/lib/schemas/contact";
 import { contactScopes } from "@/lib/schemas/contact-scopes";
 import type { Result } from "@/lib/utils/result";
@@ -14,9 +12,10 @@ import {
   setEmailStatus,
   startEmailAttempt,
 } from "@/server/db/contact";
-import { env } from "@/server/env";
 import { takeToken } from "@/server/integrations/rate-limit";
 import { sendToOwner } from "@/server/integrations/resend";
+
+import { hashIp } from "./ip-hash";
 
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
@@ -60,10 +59,7 @@ export async function receiveMessage(
   if (input.website !== "") return { ok: true, data: { id: null } };
 
   try {
-    // Keyed, because a plain hash of an IPv4 address is easy to reverse.
-    const ipHash = createHmac("sha256", env().IP_HASH_SECRET)
-      .update(ip)
-      .digest("hex");
+    const ipHash = hashIp(ip);
 
     if (!(await isAllowed(ipHash))) {
       return {
