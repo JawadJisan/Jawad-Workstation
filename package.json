@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "design:shots": "node scripts/design-shots.mjs",
     "postinstall": "prisma generate",
     "db:dev": "node scripts/dev-db.mjs",
     "db:generate": "prisma generate",

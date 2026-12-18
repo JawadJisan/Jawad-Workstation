@@ -18,7 +18,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: "dashboard.spec.ts",
+      testIgnore: ["dashboard.spec.ts", "design-shots.spec.ts"],
       use: { ...devices["Desktop Chrome"] },
     },
     {
@@ -28,6 +28,10 @@ export default defineConfig({
       dependencies: ["chromium"],
       use: { ...devices["Desktop Chrome"] },
     },
+    // Screenshots for design reviews: only with `pnpm design:shots <folder>`.
+    ...(process.env.DESIGN_SHOTS
+      ? [{ name: "design", testMatch: "design-shots.spec.ts" }]
+      : []),
   ],
   globalSetup: "./tests/e2e/global-setup.ts",
   webServer: {

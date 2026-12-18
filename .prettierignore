@@ -11,3 +11,6 @@ blob-report
 playwright/.cache
 server/db/generated
 .postgres
+.claude/skills
+skills-lock.json
+docs/design/before
