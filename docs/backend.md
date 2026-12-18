@@ -59,6 +59,7 @@ A build on Vercel stops if a required variable is missing. Vercel tells the buil
 - **Passkeys belong to the production host.** Move to a custom domain before enrolling the owner on production, or enrol again after the move.
 - `vercel link` adds `.env*` to the end of `.gitignore`, which hides `.env.example` again. Undo that change.
 - `vercel.json` applies migrations before each build, and runs `/api/cron/daily` at 03:00 UTC.
+- The build command runs `prisma generate` itself: with a restored build cache pnpm skips `postinstall`, and the generated client is not in the cache.
 - Functions run in `cle1`, next to the database in AWS us-east-2. Neon projects can't change region.
 - **Preview must point at its own Neon branch.** Preview builds run migrations too, so with production's address a pull request would change the production database.
 
