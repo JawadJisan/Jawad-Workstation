@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { DATABASE_PORT } from "./tests/e2e/global-setup";
+import { AUTH_SECRET, DATABASE_PORT } from "./tests/e2e/global-setup";
 
 const PORT = 3000;
 const baseURL = `http://localhost:${PORT}`;
@@ -15,7 +15,20 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      testIgnore: "dashboard.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // There is one owner, and the login tests delete and create it.
+      name: "dashboard",
+      testMatch: "dashboard.spec.ts",
+      dependencies: ["chromium"],
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
   globalSetup: "./tests/e2e/global-setup.ts",
   webServer: {
     command: "pnpm dev",
@@ -29,7 +42,7 @@ export default defineConfig({
       DATABASE_URL: `postgresql://postgres:postgres@localhost:${DATABASE_PORT}/neural_shell`,
       IP_HASH_SECRET: "only-for-tests-only-for-tests-only",
       CRON_SECRET: "only-for-tests-only-for-tests-only",
-      BETTER_AUTH_SECRET: "only-for-tests-only-for-tests-only",
+      BETTER_AUTH_SECRET: AUTH_SECRET,
       ENCRYPTION_KEY: "0".repeat(64),
       CONTACT_TO_EMAIL: "owner@example.com",
       RESEND_API_KEY: "",

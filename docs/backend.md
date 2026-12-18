@@ -5,7 +5,7 @@ How the server side works today and how to run it. The reasons are in `docs/adr/
 | Part | Phase | State |
 |---|---|---|
 | Contact form, daily job, SEO routes, CI | v1 | Built |
-| Auth, dashboard, sync, share links, apps | v2 | Auth built, the rest designed in [backend-v2.md](backend-v2.md) |
+| Auth, dashboard, sync, share links, apps | v2 | Auth, tasks, workstreams, notes and messages built, the rest designed in [backend-v2.md](backend-v2.md) |
 | AI | v3 | Designed in [backend-v2.md](backend-v2.md), not built |
 
 ## Run it on your machine
@@ -54,9 +54,46 @@ A build on Vercel stops if a required variable is missing. Vercel tells the buil
 
 ## Deploy
 
+- Live at https://jawad-workstation.vercel.app (Vercel project `neural-shell`). `neural-shell.vercel.app` belongs to someone else.
+- The GitHub repository is connected: a push to `main` deploys to production, a push to any other branch makes a preview. Previews ask for a Vercel login.
+- **Passkeys belong to the production host.** Move to a custom domain before enrolling the owner on production, or enrol again after the move.
+- `vercel link` adds `.env*` to the end of `.gitignore`, which hides `.env.example` again. Undo that change.
 - `vercel.json` applies migrations before each build, and runs `/api/cron/daily` at 03:00 UTC.
+- The build command runs `prisma generate` itself: with a restored build cache pnpm skips `postinstall`, and the generated client is not in the cache.
 - Functions run in `cle1`, next to the database in AWS us-east-2. Neon projects can't change region.
 - **Preview must point at its own Neon branch.** Preview builds run migrations too, so with production's address a pull request would change the production database.
+
+## Backups
+
+`.github/workflows/backup.yml` runs every Sunday at 04:00 UTC. It dumps the database, restores the dump into an empty Postgres to prove that it works, encrypts it and keeps it for 90 days as an artifact.
+
+The repository is public, so others can download the artifacts. They are encrypted with a **public** key. The private key is only with you, and **without it no backup can be opened**.
+
+**Set it up once:**
+
+1. Install age (`winget install FiloSottile.age`) and run `age-keygen -o neural-shell-backup.txt` outside the repository. Keep that file in your password manager and in one more place.
+2. `gh variable set BACKUP_RECIPIENT` with the `age1...` public key it printed.
+3. In the Neon SQL editor, on the `production` branch, create an account that can only read:
+
+   ```sql
+   CREATE ROLE backup LOGIN PASSWORD 'a long random password';
+   GRANT USAGE ON SCHEMA public TO backup;
+   GRANT SELECT ON ALL TABLES IN SCHEMA public TO backup;
+   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO backup;
+   ```
+
+4. `gh secret set BACKUP_DATABASE_URL` with the direct (not pooled) production address, using that account.
+5. `gh workflow run backup.yml`, and check that it is green.
+
+**Restore** into a new, empty Neon branch or database, never over the live one:
+
+```
+gh run download <run id> --name backup
+age --decrypt -i neural-shell-backup.txt -o backup.dump <file>.dump.age
+pg_restore --exit-on-error --no-owner --dbname "<address of the empty database>" backup.dump
+```
+
+GitHub turns the schedule off after 60 days without a commit and sends you an email first.
 
 ## What differs from the plan
 
@@ -90,7 +127,9 @@ UI (app, components) → actions/ + app/api/ → server/services/ → server/db/
 
 **Conventions:** cuid ids · `timestamptz` everywhere · Postgres enums for closed sets (status, scope) · text + Zod for open sets.
 
-The tables are in `prisma/schema.prisma`: `ContactMessage`, and the login tables from [backend-v2.md](backend-v2.md) section 3.
+The tables are in `prisma/schema.prisma`: `ContactMessage`, and the login and work tables from [backend-v2.md](backend-v2.md) section 3.
+
+**Dates:** a task with only a date is stored as midnight UTC of that date, with `allDay` set. "Today" and "overdue" follow the clock in Dhaka (`lib/utils/dates.ts`).
 
 **Migration workflow**
 
@@ -98,7 +137,7 @@ The tables are in `prisma/schema.prisma`: `ContactMessage`, and the login tables
 2. CI applies all migrations to an empty Postgres and fails if the schema and migrations differ.
 3. The Vercel **production** build runs `prisma migrate deploy` before `next build`; a failed migration stops the release. Previews use a separate Neon `preview` branch.
 4. **Expand, then contract:** old code is still live during a build, so add first, backfill, and remove in a later release.
-5. Take a Neon branch before risky migrations. Free-plan restore covers only 6 hours, so a weekly encrypted `pg_dump` from GitHub Actions is required before v2 stores real data.
+5. Take a Neon branch before risky migrations. Free-plan restore covers only 6 hours, so set up the [backups](#backups) before real data goes in.
 
 Runtime uses `DATABASE_URL` (pooled); migrations use `DATABASE_URL_UNPOOLED` (direct).
 
@@ -111,5 +150,6 @@ Runtime uses `DATABASE_URL` (pooled); migrations use `DATABASE_URL_UNPOOLED` (di
 | `/api/auth/[...all]` | Four passkey paths only, rate limited |
 | `/dashboard/*` | Owner only |
 | `actions/auth.ts` | Owner only, except `enrol` and `recover` |
+| `actions/{tasks,workstreams,notes,messages}.ts` | Owner only |
 | `/sitemap.xml`, `/robots.txt`, `/rss.xml`, share images | Public, static |
 | `sendMessage` in `actions/contact.ts` | Public. Origin check, honeypot, rate limit |

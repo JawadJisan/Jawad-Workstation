@@ -18,9 +18,18 @@ type OwnerOptions<Schema extends z.ZodType> = {
   stepUp?: boolean;
   /** Also allowed before TOTP is set up. */
   duringSetup?: boolean;
-  /** What the action is about, for the audit log. */
-  entity?: (input: z.output<Schema>) => { entity: string; entityId: string };
+  /** The table it changes. The audit log finds the id in the input or result. */
+  entity?: string;
 };
+
+function idOf(value: unknown): string | undefined {
+  return typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "string"
+    ? value.id
+    : undefined;
+}
 
 /** An action without input is called without arguments. */
 type Input<Schema extends z.ZodType> =
@@ -63,7 +72,10 @@ export function ownerAction<Schema extends z.ZodType, Data>(
       visitor: visitorFrom(requestHeaders),
       action: options.action,
       outcome: result.ok ? "SUCCESS" : "FAILURE",
-      ...options.entity?.(parsed.data),
+      entity: options.entity,
+      entityId:
+        options.entity &&
+        (idOf(parsed.data) ?? (result.ok ? idOf(result.data) : undefined)),
     });
     return result;
   };

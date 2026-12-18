@@ -208,3 +208,163 @@ model AuditLog {
   @@index([createdAt, id])
   @@index([action, createdAt])
 }
+
+// ---------------------------------------------------------------------------
+// Work: projects, workstreams, tasks and notes.
+// ---------------------------------------------------------------------------
+
+enum ProjectType {
+  APP
+  TOOL
+  LIBRARY
+  RESEARCH
+  CLIENT
+}
+
+enum ProjectStatus {
+  IDEA
+  ACTIVE
+  PAUSED
+  SHIPPED
+}
+
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+
+model Project {
+  id             String              @id @default(cuid())
+  slug           String              @unique
+  name           String
+  type           ProjectType
+  status         ProjectStatus       @default(IDEA)
+  /// Nothing becomes public by itself.
+  visibility     Visibility          @default(PRIVATE)
+  summary        String              @default("")
+  role           String?
+  tags           String[]
+  stack          String[]
+  lastActivityAt DateTime?           @db.Timestamptz(3)
+  staleAfterDays Int                 @default(30)
+  archivedAt     DateTime?           @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
+  links          Link[]
+  tasks          Task[]
+  notes          Note[]
+  workstreams    ProjectWorkstream[]
+
+  @@index([status, lastActivityAt])
+}
+
+enum LinkKind {
+  REPO
+  LIVE
+  DOCS
+  DESIGN
+  VIDEO
+}
+
+model Link {
+  id        String   @id @default(cuid())
+  kind      LinkKind
+  url       String
+  label     String?
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+enum WorkstreamStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+/// An ongoing area, for example "Master's applications".
+model Workstream {
+  id        String              @id @default(cuid())
+  /// Made from the first name and never changed, so links keep working.
+  slug      String              @unique
+  name      String
+  goal      String              @default("")
+  status    WorkstreamStatus    @default(ACTIVE)
+  createdAt DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime            @updatedAt @db.Timestamptz(3)
+  tasks     Task[]
+  notes     Note[]
+  projects  ProjectWorkstream[]
+}
+
+model ProjectWorkstream {
+  projectId    String
+  workstreamId String
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  workstream   Workstream @relation(fields: [workstreamId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, workstreamId])
+  @@index([workstreamId])
+}
+
+enum TaskStatus {
+  TODO
+  DOING
+  WAITING
+  DONE
+  CANCELLED
+}
+
+/// Sorted by importance, so the order of the values matters.
+enum TaskPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+/// Belongs to a project, a workstream or both (a CHECK in the migration).
+model Task {
+  id           String       @id @default(cuid())
+  title        String
+  status       TaskStatus   @default(TODO)
+  priority     TaskPriority @default(NORMAL)
+  /// For a task with only a date this is midnight UTC of that date.
+  dueAt        DateTime?    @db.Timestamptz(3)
+  allDay       Boolean      @default(true)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+  projectId    String?
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  workstreamId String?
+  workstream   Workstream?  @relation(fields: [workstreamId], references: [id], onDelete: Restrict)
+  /// Sub-tasks are one level deep and share the area of their parent.
+  parentId     String?
+  parent       Task?        @relation("SubTasks", fields: [parentId], references: [id], onDelete: Cascade)
+  children     Task[]       @relation("SubTasks")
+
+  @@index([status, dueAt])
+  @@index([projectId])
+  @@index([workstreamId])
+  @@index([parentId])
+}
+
+model Note {
+  id           String      @id @default(cuid())
+  title        String
+  /// Markdown.
+  body         String      @default("")
+  /// Goes up with every save, to notice a change from another tab.
+  version      Int         @default(1)
+  archivedAt   DateTime?   @db.Timestamptz(3)
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime    @updatedAt @db.Timestamptz(3)
+  projectId    String?
+  project      Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  workstreamId String?
+  workstream   Workstream? @relation(fields: [workstreamId], references: [id], onDelete: SetNull)
+
+  @@index([archivedAt, updatedAt])
+  @@index([projectId])
+  @@index([workstreamId])
+}
