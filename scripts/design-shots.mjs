@@ -3,6 +3,7 @@
  *
  *   pnpm design:shots                    into docs/design/shots/latest
  *   pnpm design:shots docs/design/after  into another folder
+ *   pnpm design:shots <folder> --gallery only rewrite index.html
  *
  * It starts its own server and temporary database, like the e2e tests, then
  * writes index.html into the folder: every page's first screen at both widths,
@@ -12,7 +13,14 @@ import { spawnSync } from "node:child_process";
 import { readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const out = path.resolve(process.argv[2] ?? "docs/design/shots/latest");
+const args = process.argv.slice(2);
+const out = path.resolve(
+  args.find((arg) => !arg.startsWith("--")) ?? "docs/design/shots/latest",
+);
+if (args.includes("--gallery")) {
+  writeGallery(out);
+  process.exit(0);
+}
 const result = spawnSync(
   "pnpm",
   ["exec", "playwright", "test", "--project", "design"],
@@ -72,7 +80,7 @@ function writeGallery(folder) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>neural_shell: ${path.basename(folder)} design</title>
+<title>Site screenshots, ${path.basename(folder)}</title>
 <meta name="claude:search" content="A gallery of screenshots of every page of a developer portfolio site and its private dashboard, at desktop and phone width. Each page shows its first screen side by side; clicking opens the full-length page. A design review contact sheet.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#101211);--ink:light-dark(#1b1d1c,#e6e8e6);--muted:light-dark(#5d625f,#9aa19d);--line:light-dark(#d8dad6,#2a2e2c)}
@@ -108,7 +116,7 @@ footer{max-width:1240px;margin:56px auto 40px;padding:0 20px;color:var(--muted);
   <p>Every page at 1440px (left) and 390px (right). The tiles show the first screen; click one to see the whole page. Dashboard rows are made-up sample data from the test database.</p>
   <nav>${nav}</nav>
 </header>${sections}
-<footer>Captured by <code>pnpm design:shots</code> on ${new Date().toISOString().slice(0, 10)}.</footer>
+<footer>Captured by <code>pnpm design:shots</code> on ${new Date().toLocaleDateString("en-CA")}.</footer>
 <dialog id="full"><button type="button" id="close">Close</button><img id="fullimg" alt=""></dialog>
 <script>
 {
