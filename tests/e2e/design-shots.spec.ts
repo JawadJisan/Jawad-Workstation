@@ -123,9 +123,10 @@ test("capture every page", async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
     });
-    await context.addCookies([cookie]);
     const page = await context.newPage();
     for (const route of [...publicRoutes, ...dashboardRoutes]) {
+      // Signed in, /login would redirect to the dashboard: sign in only now.
+      if (route === dashboardRoutes[0]) await context.addCookies([cookie]);
       await page.goto(route, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({
