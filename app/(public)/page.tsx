@@ -1,11 +1,13 @@
 import Link from "next/link";
 
+import { ExperienceStack } from "@/components/home/experience-stack";
+import { Portrait } from "@/components/home/portrait";
+import { Tools } from "@/components/home/tools";
 import { ContactForm } from "@/components/shell/contact-form";
 import { NetworkButton } from "@/components/shell/network-button";
 import { buttonStyles } from "@/components/ui/button";
 import { SplitCard } from "@/components/ui/split-card";
 import { posts } from "@/content/posts";
-import { milestones, skillGroups } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { contactDetails, known, site } from "@/content/site";
 
@@ -53,6 +55,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <Portrait />
+
       <section id="work" className={section}>
         <div className={split}>
           <div className="flex flex-col items-start gap-5 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
@@ -72,9 +76,7 @@ export default function HomePage() {
                 title={project.name}
                 href={`/projects/${project.slug}`}
                 note={known(project.updated) ?? project.status}
-                action={
-                  <span className="text-signal">Open the case study</span>
-                }
+                action="Open the case study"
                 className="md:col-span-3 md:min-h-80"
               >
                 <CardText>{known(project.summary) ?? "Case study"}</CardText>
@@ -102,6 +104,22 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section id="experience" className={section}>
+        <h2 className={`${heading} mb-10 md:mb-16`}>Experience</h2>
+        <ExperienceStack />
+      </section>
+
+      <section id="tools" className={section}>
+        <div className="mb-10 flex flex-col gap-5 md:mb-16">
+          <h2 className={heading}>Tools</h2>
+          <p className="max-w-[46ch] text-body-lg text-pretty text-muted">
+            What I have built things with. Choose one to see what it is
+            connected to.
+          </p>
+        </div>
+        <Tools />
+      </section>
+
       {posts.length ? (
         <section id="writing" className={section}>
           <div className={split}>
@@ -122,11 +140,7 @@ export default function HomePage() {
                   title={post.title}
                   href={`/blog/${post.slug}`}
                   note={<time dateTime={post.date}>{post.date}</time>}
-                  action={
-                    <span className="text-signal">
-                      {post.readingMinutes} min read
-                    </span>
-                  }
+                  action={`${post.readingMinutes} min read`}
                 >
                   <CardText>{post.summary}</CardText>
                 </SplitCard>
@@ -135,41 +149,6 @@ export default function HomePage() {
           </div>
         </section>
       ) : null}
-
-      <section id="journey" className={section}>
-        <h2 className={heading}>What I do</h2>
-        <ol className="mt-10 md:mt-16">
-          {milestones.map((item) => (
-            <li
-              key={item.title}
-              className="grid grid-cols-1 gap-x-10 gap-y-2 border-t border-line/50 py-6 md:py-8 lg:grid-cols-12"
-            >
-              <h3 className="font-display text-headline-lg-mobile font-light tracking-tight text-text md:text-headline-lg md:font-light lg:col-span-7">
-                {item.title}
-              </h3>
-              <div className="flex flex-col gap-1 text-body-lg text-muted lg:col-span-5">
-                <p>
-                  {[known(item.org), known(item.period)]
-                    .filter(Boolean)
-                    .join(", ")}
-                  {item.current ? (
-                    <span className="text-signal"> now</span>
-                  ) : null}
-                </p>
-                {known(item.body) ? <p>{item.body}</p> : null}
-              </div>
-            </li>
-          ))}
-        </ol>
-        <dl className="mt-4 grid grid-cols-1 gap-x-10 gap-y-6 border-t border-line/50 pt-8 md:grid-cols-3">
-          {skillGroups.map((group) => (
-            <div key={group.title} className="flex flex-col gap-1">
-              <dt className="text-body-md text-faint">{group.title}</dt>
-              <dd className="text-body-lg">{group.items.join(", ")}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
 
       <section id="contact" className={section}>
         <div className={split}>

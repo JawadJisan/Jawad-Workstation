@@ -11,7 +11,7 @@ export type Palette = {
 };
 
 type Context = CanvasRenderingContext2D;
-type Picture = { canvas: HTMLCanvasElement; half: number };
+export type Picture = { canvas: HTMLCanvasElement; half: number };
 type Point = { x: number; y: number };
 export type Curve = readonly [Point, Point, Point, Point];
 
@@ -274,6 +274,32 @@ export function stampCell(
   context.globalAlpha = Math.min(1, glow);
   context.drawImage(picture.canvas, ...place);
   context.globalCompositeOperation = "source-over";
+}
+
+/** A signal on its way: a dot of light with a short tail. */
+export function drawPulse(
+  context: Context,
+  glow: Picture,
+  curve: Curve,
+  /** How far the signal has come, from 0 to 1. */
+  head: number,
+  strength: number,
+  opacity: number,
+) {
+  const tail = 7;
+  const size = 5 + strength * 6;
+  for (let step = 0; step < tail; step++) {
+    const at = head - step * 0.028;
+    if (at < 0) break;
+    const fade = 1 - step / tail;
+    stampGlow(
+      context,
+      glow,
+      pointOn(curve, at),
+      size * (0.5 + fade * 0.5),
+      strength * fade * opacity,
+    );
+  }
 }
 
 export function stampGlow(

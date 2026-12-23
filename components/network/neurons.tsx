@@ -6,6 +6,41 @@ import { onNetworkCommand, reportCounts } from "./commands";
 import type { NeuronEngine } from "./engine";
 import { PlayControls } from "./play-controls";
 
+const WOKEN = "neural-shell:woken";
+
+/** True once per tab. Without storage (some private windows) it is never true. */
+function firstVisit(): boolean {
+  try {
+    if (sessionStorage.getItem(WOKEN)) return false;
+    sessionStorage.setItem(WOKEN, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Plays the wake-up. Whoever clicks, types or scrolls doesn't want to wait for it. */
+function wakeUp(engine: NeuronEngine): () => void {
+  const events = ["pointerdown", "keydown", "wheel", "touchmove"] as const;
+  const finish = () => {
+    engine.finishWaking();
+    for (const name of events) window.removeEventListener(name, finish);
+  };
+  for (const name of events)
+    window.addEventListener(name, finish, { passive: true });
+  engine.wake();
+  return finish;
+}
+
+/** A solid section fills the screen, so nobody can see the background. */
+function isCovered(): boolean {
+  if (document.documentElement.dataset.play !== undefined) return false;
+  return [...document.querySelectorAll("[data-covers]")].some((section) => {
+    const { top, bottom } = section.getBoundingClientRect();
+    return top <= 36 && bottom >= window.innerHeight;
+  });
+}
+
 /**
  * The living background. The engine is loaded after the page is painted, runs
  * only while the tab is visible, and stands still under reduced motion.
@@ -49,6 +84,14 @@ export function Neurons({ quiet = false }: { quiet?: boolean }) {
       ]);
       if (cancelled) return;
 
+      const startOrStop = () => {
+        const engine = running.current;
+        if (!engine) return;
+        // Below the first screen, sections cover the cells to 85%.
+        engine.dimmed = !quiet && window.scrollY > window.innerHeight;
+        if (document.hidden || isCovered()) engine.stop();
+        else engine.start();
+      };
       const create = () => {
         running.current?.stop();
         running.current = new NeuronEngine(element, {
@@ -60,20 +103,22 @@ export function Neurons({ quiet = false }: { quiet?: boolean }) {
             reportCounts(counts);
           },
         });
-        if (!document.hidden) running.current.start();
+        startOrStop();
       };
       create();
+      if (!quiet && !reduced.matches && firstVisit())
+        cleanups.push(wakeUp(running.current!));
       element.dataset.ready = "";
 
       const observer = new ResizeObserver(() => running.current?.resize());
       observer.observe(element);
-      const showOrHide = () =>
-        document.hidden ? running.current?.stop() : running.current?.start();
-      document.addEventListener("visibilitychange", showOrHide);
+      document.addEventListener("visibilitychange", startOrStop);
+      window.addEventListener("scroll", startOrStop, { passive: true });
       reduced.addEventListener("change", create);
       cleanups.push(
         () => observer.disconnect(),
-        () => document.removeEventListener("visibilitychange", showOrHide),
+        () => document.removeEventListener("visibilitychange", startOrStop),
+        () => window.removeEventListener("scroll", startOrStop),
         () => reduced.removeEventListener("change", create),
       );
       if (!quiet) cleanups.push(listenToPointer(() => running.current));

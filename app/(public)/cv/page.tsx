@@ -4,23 +4,14 @@ import type { ReactNode } from "react";
 
 import { buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  columns,
-  container,
-  stickyAside,
-  toneText,
-} from "@/components/ui/layout";
+import { columns, container, stickyAside } from "@/components/ui/layout";
 import { PageIntro } from "@/components/ui/page-intro";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Window } from "@/components/ui/window";
-import {
-  degree,
-  type Milestone,
-  milestones,
-  skillGroups,
-} from "@/content/profile";
+import { degree, type Milestone, milestones } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { site, TODO } from "@/content/site";
+import { toolGroups } from "@/content/tools";
 
 export const metadata: Metadata = {
   title: "CV",
@@ -112,15 +103,13 @@ export default function CvPage() {
             >
               <div className="flex flex-col gap-4 p-4 md:p-6">
                 <h2 className="sr-only">Skills</h2>
-                {skillGroups.map((group) => (
+                {toolGroups.map((group) => (
                   <div key={group.title} className="flex flex-col gap-1">
-                    <h3
-                      className={`font-mono text-label-sm ${toneText[group.tone]}`}
-                    >
+                    <h3 className="font-mono text-label-sm text-signal">
                       {group.title}
                     </h3>
                     <p className="font-mono text-label-sm text-text">
-                      {group.items.join(" • ")}
+                      {group.tools.map(({ name }) => name).join(", ")}
                     </p>
                   </div>
                 ))}

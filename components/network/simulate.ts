@@ -94,6 +94,11 @@ export class Simulation {
     return true;
   }
 
+  /** Lights a cell up without sending anything on. */
+  light(id: number): void {
+    if (this.graph.get(id)) this.stateOf(id).glow = 1;
+  }
+
   /** Adds charge, for example while the cursor is near. Enough of it fires the cell. */
   excite(id: number, amount: number): void {
     if (!this.graph.get(id)) return;

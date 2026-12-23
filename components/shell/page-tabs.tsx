@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 
 import { pageSections } from "@/content/site";
+
+import { useSections } from "./use-sections";
 
 const NONE: (typeof pageSections)[string] = [];
 
@@ -15,14 +16,26 @@ const nameOf = (pathname: string) => pathname.slice(1) || "index";
 export function PageTabs() {
   const pathname = usePathname();
   const sections = pageSections[pathname] ?? NONE;
-  const current = useVisibleSection(sections);
+  const { visible, visited } = useSections(sections);
 
   return (
     <Strip>
-      <Tab href={pathname} active={!current} label={nameOf(pathname)} page />
+      <Tab href={pathname} active={!visible} label={nameOf(pathname)} page />
       {sections.map(({ id, label }) => (
-        <Tab key={id} href={`#${id}`} active={current === id} label={label} />
+        <Tab
+          key={id}
+          href={`#${id}`}
+          active={visible === id}
+          visited={visited.includes(id)}
+          label={label}
+        />
       ))}
+      {sections.length ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 -bottom-px h-px origin-left reading-progress bg-signal"
+        />
+      ) : null}
     </Strip>
   );
 }
@@ -47,15 +60,20 @@ function Tab({
   href,
   label,
   active,
+  visited,
   page,
 }: {
   href: string;
   label: string;
   active: boolean;
+  /** Stays lit after the section was reached. */
+  visited?: boolean;
   page?: boolean;
 }) {
   const className = `flex shrink-0 items-center border-b px-4 font-mono text-label-sm transition-colors hover:text-signal ${
-    active ? "border-signal text-signal" : "border-transparent text-faint"
+    active
+      ? "border-signal text-signal"
+      : `border-transparent ${visited ? "text-signal-soft" : "text-faint"}`
   }`;
   // The page tab scrolls to the top. A Link to the same address does that.
   return page ? (
@@ -67,31 +85,4 @@ function Tab({
       {label}
     </a>
   );
-}
-
-/** The section that crosses the upper part of the screen, if any. */
-function useVisibleSection(sections: (typeof pageSections)[string]) {
-  const [visible, setVisible] = useState<string>();
-
-  useEffect(() => {
-    const inView = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) inView.add(target.id);
-          else inView.delete(target.id);
-        }
-        setVisible(sections.find(({ id }) => inView.has(id))?.id);
-      },
-      // A thin line, a third of the way down the screen.
-      { rootMargin: "-33% 0px -66% 0px" },
-    );
-    for (const { id } of sections) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
-    return () => observer.disconnect();
-  }, [sections]);
-
-  return sections.some(({ id }) => id === visible) ? visible : undefined;
 }

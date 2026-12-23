@@ -89,6 +89,11 @@ ethiack.com inspired the frame and the mood. Its icons, lettering, photos and wo
 - **Neuron blue** (`neuron`): about one cell in six. Not a second accent for buttons.
 - **Surfaces**, dark to light: `surface-lowest` for the frame, `base` for the page, `surface` for
   cards, `surface-high` for hover.
+- **Dyes** (`stain-violet`, `stain-amber`, and `neuron` as the third): one per kind of experience, as
+  cells are stained to tell them apart. Violet learns, amber teaches, blue builds. Nowhere else,
+  except deep versions of them on the cells in the footer.
+- **Dish** (`dish`): the pale ground behind the portrait. **Solid signal** is the ground of the
+  footer. Both take `on-signal` for text, the `ink` buttons, and `data-light` for a dark focus ring.
 - Body text is `text` or `muted`. `faint` is for notes and dates.
 
 ## Typography
@@ -113,23 +118,39 @@ No shadows. Depth comes from the three layers of cells and from the surface step
 ## Shapes
 
 Cards and the dock are 16 px round, buttons and fields 12 px. The blocky light field behind the
-cells is the only hard-edged shape.
+cells is the only hard-edged shape. The portrait and the footer take their upper edge from it
+(`stepped-top`), and the portrait breaks into the same blocks.
 
 ## Components
 
 - **Neurons** (`components/network/`): click fires, drag moves, press and hold grows. Fire, grow and
   reset are also buttons. Stands still with reduced motion, and is a picture without JavaScript.
   Login and dashboard use the dim `quiet` version, which ignores the pointer.
-- **Split card** (`components/ui/split-card.tsx`): two solid pieces, body and foot, 2 px apart. On
-  hover the pieces get lighter; nothing moves.
+- **Split card** (`components/ui/split-card.tsx`): two solid pieces, body and foot, 2 px apart.
+- **Card light** (`components/network/card-field.tsx`): on hover or keyboard focus the light field
+  fires where the cursor came in, follows it, and fades out in steps. The title and quiet text turn
+  light and the button fills. The card itself never moves.
+- **Portrait** (`components/home/portrait.tsx`): the photo goes from blocks to sharp while scrolling
+  and breaks up near the cursor. The name is written in connected cells. The photo is only
+  recolored, never changed.
+- **Experience stack**: cards lie down on each other and keep their title bars visible. Each one
+  plays a small network that behaves like the role.
+- **Tools**: a chosen tool sinks and grows fibres to the tools it works with. The same relations are
+  written on every tile.
+- **Footer** (`components/network/scenes/flight.ts`): an endless flight through a tunnel of cells, on
+  every public page. Words on it bring their own green ground.
+- **Scenes** (`components/network/scene-canvas.tsx`): load when their section comes near and run only
+  while visible.
 - **Dock**: the main navigation. Below 1024 px the links open upwards from a menu button.
-- **Console**: every line is a real link or button.
+- **Console**: every command is a real link or button. The log below it reports what really happened:
+  measured times, counts, and the sections that were reached.
 - Solid things that lie over the cells carry `data-solid`, so a click on them does not fire a cell.
 
 ## Do's and Don'ts
 
 - **Do** hide a fact that is still `TODO(jawad)`, with `known()`.
-- **Do** keep one movement per screen. On the home page that is the cells.
+- **Do** keep one movement per section, and let it mean something: signals, learning, focusing.
+- **Do** play the wake-up only once per visit. The headline and buttons never wait for it.
 - **Don't** put a small label above a heading, a blinking cursor in a heading, or a `//` between words.
 - **Don't** show cards for things that don't exist yet.
 - **Don't** use raw hex values, shadows, or a lift on hover.

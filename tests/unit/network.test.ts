@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import { growArbor } from "@/components/network/arbor";
+import { FlightPath, NEAR } from "@/components/network/flight-path";
+import {
+  glyphs,
+  type Letter,
+  letterNetwork,
+} from "@/components/network/glyphs";
 import { NeuronGraph } from "@/components/network/graph";
 import { SpatialGrid } from "@/components/network/grid";
 import { connectNearby, seedNetwork } from "@/components/network/layout";
 import { seeded } from "@/components/network/random";
 import { REST, Simulation } from "@/components/network/simulate";
+import { wakeOrder } from "@/components/network/wake";
+import { site } from "@/content/site";
+import { partnersOf, toolGroups } from "@/content/tools";
 
 const at = (x: number, y = 0) => ({ x, y, depth: 1 as const, seed: 1 });
 
@@ -183,4 +192,85 @@ it("fibres stay inside the picture and always look the same", () => {
       expect(Math.hypot(x2, y2)).toBeLessThanOrEqual(0.98);
   }
   expect(growArbor(5)).toEqual(growArbor(5));
+});
+
+describe("wakeOrder", () => {
+  it("counts the hops, and follows connections both ways", () => {
+    const graph = new NeuronGraph();
+    const [a, b, c, d] = [0, 10, 20, 30].map((x) => graph.add(at(x)));
+    graph.connect(a.id, b.id);
+    graph.connect(c.id, b.id);
+    graph.connect(c.id, d.id);
+    expect([...wakeOrder(graph)]).toEqual([
+      [a.id, 0],
+      [b.id, 1],
+      [c.id, 2],
+      [d.id, 3],
+    ]);
+  });
+
+  it("reaches every cell, also without a connection", () => {
+    const size = { width: 1440, height: 900 };
+    const graph = seedNetwork(size, 40, 7, { width: 1440, text: [] });
+    graph.add(at(5000));
+    expect(wakeOrder(graph).size).toBe(graph.size);
+  });
+});
+
+describe("FlightPath", () => {
+  it("flies on forever with the same cells", () => {
+    const path = new FlightPath(5, 3);
+    const before = [...path.cells];
+    for (let step = 0; step < 5000; step++) path.step(0.003);
+    expect(path.cells).toEqual(before);
+    for (const { z } of path.cells) {
+      expect(z).toBeGreaterThan(NEAR);
+      expect(z).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("hides a cell while it jumps from the front to the back", () => {
+    expect(FlightPath.opacity(NEAR)).toBe(0);
+    expect(FlightPath.opacity(1)).toBe(0);
+    expect(FlightPath.opacity(0.4)).toBe(1);
+  });
+});
+
+describe("letters", () => {
+  it("has every letter of the name, drawn in one piece", () => {
+    for (const letter of site.fullName.toUpperCase().replace(" ", "")) {
+      expect(Object.keys(glyphs)).toContain(letter);
+      const { cells, links } = letterNetwork(letter as Letter);
+      const key = ({ x, y }: { x: number; y: number }) => `${x} ${y}`;
+      const reached = new Set([key(cells[0])]);
+      for (let round = 0; round < cells.length; round++)
+        for (const [from, to] of links)
+          if (reached.has(key(from)) || reached.has(key(to)))
+            reached.add(key(from)).add(key(to));
+      expect(reached.size).toBe(cells.length);
+    }
+  });
+});
+
+describe("tools", () => {
+  const names = toolGroups.flatMap(({ tools }) =>
+    tools.map(({ name }) => name),
+  );
+
+  it("only names partners that are in the list", () => {
+    expect(new Set(names).size).toBe(names.length);
+    for (const { tools } of toolGroups)
+      for (const { worksWith } of tools)
+        for (const partner of worksWith) expect(names).toContain(partner);
+  });
+
+  it("connects both ways, and leaves no tool alone", () => {
+    for (const name of names) {
+      const partners = partnersOf(name);
+      expect(partners.length).toBeGreaterThan(0);
+      expect(partners).not.toContain(name);
+      for (const partner of partners)
+        expect(partnersOf(partner)).toContain(name);
+    }
+  });
 });

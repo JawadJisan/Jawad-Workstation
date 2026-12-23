@@ -11,7 +11,11 @@ export type NetworkCommand = (typeof networkCommands)[number];
 const NAME = "neural-shell:network";
 
 const COUNTS = "neural-shell:network-counts";
-export type NetworkCounts = { cells: number; fired: number };
+export type NetworkCounts = {
+  cells: number;
+  connections: number;
+  fired: number;
+};
 
 /** Tells the console what the network is doing. */
 export function reportCounts(counts: NetworkCounts): void {

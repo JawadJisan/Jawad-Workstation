@@ -18,6 +18,11 @@
   --color-signal-dim: #3f9f60;
   --color-on-signal: #003914;
   --color-neuron: #7bd0ff;
+  /* Dyes, one per kind of experience. The third one is neuron. */
+  --color-stain-violet: #c3a6ff;
+  --color-stain-amber: #ffb65c;
+  /* The pale ground of a culture dish, behind the portrait. */
+  --color-dish: #c4f5cf;
   --color-text: #d6e5e8;
   --color-muted: #bbcbb8;
   --color-faint: #869584;
@@ -137,6 +142,23 @@
   }
 }
 
+/* On green ground the green focus ring would disappear. */
+[data-light] :focus-visible {
+  outline-color: var(--color-on-signal);
+}
+
+/* The light in a card is brighter than its ground, so quiet text turns light. */
+[data-card]:has(:focus-visible) {
+  --color-muted: var(--color-text);
+  --color-faint: var(--color-text);
+}
+@media (hover: hover) {
+  [data-card]:hover {
+    --color-muted: var(--color-text);
+    --color-faint: var(--color-text);
+  }
+}
+
 /* Playing with the neurons: the page steps aside. `inert` is set with it. */
 #page {
   transition: opacity 320ms var(--ease-spring);
@@ -175,6 +197,126 @@ html[data-play] #page {
 @keyframes wake {
   from {
     color: var(--color-signal-dim);
+  }
+}
+
+/* The upper edge of a section in blocks, like the light behind the cells. */
+@utility stepped-top {
+  clip-path: polygon(
+    0 32px,
+    9% 32px,
+    9% 64px,
+    21% 64px,
+    21% 32px,
+    34% 32px,
+    34% 0,
+    47% 0,
+    47% 32px,
+    58% 32px,
+    58% 64px,
+    73% 64px,
+    73% 32px,
+    86% 32px,
+    86% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+/* The engraved grid of a counting chamber, the glass that cells are counted on. */
+@utility counting-grid {
+  background-image:
+    linear-gradient(
+      90deg,
+      --alpha(var(--color-on-signal) / 12%) 1px,
+      transparent 1px
+    ),
+    linear-gradient(--alpha(var(--color-on-signal) / 12%) 1px, transparent 1px);
+  background-size:
+    20% 100%,
+    100% 11rem;
+}
+
+/* Colors of one experience. The card sets --stain. */
+@utility bg-stain {
+  background: color-mix(in oklab, var(--stain) 8%, var(--color-surface-lowest));
+}
+@utility bg-stain-bar {
+  background: color-mix(
+    in oklab,
+    var(--stain) 20%,
+    var(--color-surface-lowest)
+  );
+}
+@utility text-stain {
+  color: var(--stain);
+}
+@utility border-stain {
+  border-color: var(--stain);
+}
+
+/* A card that stays below the bars of the cards before it. */
+@utility stacked {
+  @media (width >= 48rem) and (height >= 40rem) {
+    position: sticky;
+    top: calc(3.25rem + var(--index) * 4.5rem);
+  }
+}
+
+/* A tool sinks into the page when it is chosen, and its partners light up. */
+@utility tool {
+  /* The ground is a layer of its own: fibres run over it and below the words. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -20;
+    border-radius: inherit;
+    background-color: var(--color-surface);
+    transition:
+      background-color 200ms var(--ease-spring),
+      inset 200ms var(--ease-spring);
+  }
+  &[data-lit]::before {
+    background-color: var(--color-surface-high);
+  }
+  &[data-chosen]::before {
+    background-color: var(--color-surface-lowest);
+    inset: 4px;
+  }
+}
+
+/* A connection between two tools, growing from one to the other. */
+@utility fibre {
+  fill: none;
+  stroke: var(--color-signal);
+  stroke-opacity: 0.7;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: fibre 520ms var(--ease-spring) backwards;
+}
+
+@keyframes fibre {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* A line in the console that is typed. --letters is its length. */
+@utility typed {
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typed calc(var(--letters) * 18ms) steps(var(--letters)) backwards;
+}
+
+@keyframes typed {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: calc(var(--letters) * 1ch);
   }
 }
 

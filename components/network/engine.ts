@@ -1,3 +1,4 @@
+import type { NetworkCounts } from "./commands";
 import { BlockField, type Light } from "./field";
 import type { Cell, NeuronGraph } from "./graph";
 import { SpatialGrid } from "./grid";
@@ -7,15 +8,17 @@ import {
   axonBetween,
   drawCell,
   drawGlow,
+  drawPulse,
   drawRibs,
   type Palette,
-  pointOn,
   reachOf,
   stampCell,
   stampGlow,
   strokeAxon,
 } from "./render";
 import { Simulation } from "./simulate";
+import { themeColor } from "./theme";
+import { wakeOrder } from "./wake";
 
 const SEED = 20270112;
 /** Cells at the start, and the most there can be after visitors grow some. */
@@ -29,6 +32,10 @@ const CURSOR_REACH = 170;
 const GRAB_REACH = 34;
 const CLICK_REACH = 260;
 const GROW_TIME = 1100;
+/** How long the first signal needs to reach the last cell. */
+const WAKE_TIME = 1500;
+/** How long a cell shows its number when the signal reaches it. */
+const LABEL_TIME = 900;
 
 /** How strongly a cell returns to its place, and pulls its neighbours along. */
 const SPRING = 34;
@@ -43,7 +50,7 @@ type Options = {
   /** One picture and no movement, for visitors who prefer reduced motion. */
   still: boolean;
   /** Called when the number of cells or of fired cells changed. */
-  onChange?: (counts: { cells: number; fired: number }) => void;
+  onChange?: (counts: NetworkCounts) => void;
 };
 
 type Look = { picture: ReturnType<typeof drawCell>; shownAt: number };
@@ -74,21 +81,28 @@ export class NeuronEngine {
   private held: Cell | null = null;
   private flashes: (Point & { at: number })[] = [];
   private reported = "";
+  /** Mostly covered by a section, so 20 pictures a second are enough. */
+  dimmed = false;
+  /** When each cell lights up. Empty when everything is awake. */
+  private wakesAt = new Map<number, number>();
+  private wokenAt = new Map<number, number>();
+  private readonly labelFont: string;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly options: Options,
   ) {
     this.context = canvas.getContext("2d")!;
-    const style = getComputedStyle(document.documentElement);
-    const color = (name: string) =>
-      style.getPropertyValue(`--color-${name}`).trim();
     this.colors = {
-      base: color("base"),
-      signal: color("signal"),
-      neuron: color("neuron"),
-      text: color("text"),
+      base: themeColor("base"),
+      signal: themeColor("signal"),
+      neuron: themeColor("neuron"),
+      text: themeColor("text"),
     };
+    const mono = getComputedStyle(document.documentElement).getPropertyValue(
+      "--font-space-mono",
+    );
+    this.labelFont = `11px ${mono || "monospace"}`;
     this.glow = drawGlow(this.colors.signal, MOST_PIXELS);
     this.resize();
   }
@@ -140,7 +154,7 @@ export class NeuronEngine {
       this.frame = requestAnimationFrame(tick);
       const elapsed = now - this.lastFrame;
       // Quiet pages get by with 30 pictures a second.
-      if (this.options.quiet && elapsed < 30) return;
+      if (elapsed < (this.dimmed ? 48 : this.options.quiet ? 30 : 0)) return;
       this.lastFrame = now;
       this.step(Math.min(50, elapsed));
       this.draw();
@@ -156,6 +170,7 @@ export class NeuronEngine {
   private step(elapsed: number) {
     this.time += elapsed;
     this.move(elapsed / 1000);
+    this.wakeNext();
     if (this.cursor) {
       const { x, y } = this.cursor;
       for (const cell of this.grid.within(x, y, CURSOR_REACH))
@@ -171,6 +186,36 @@ export class NeuronEngine {
       this.nextSpark = this.time + pause * between(this.random, 0.6, 1.5);
     }
     this.report();
+  }
+
+  /**
+   * The dish starts dark. One signal runs through the network, and every cell
+   * it reaches lights up and grows its fibres.
+   */
+  wake() {
+    if (this.options.still) return;
+    const order = wakeOrder(this.graph);
+    const last = Math.max(1, ...order.values());
+    this.wakesAt = new Map(
+      [...order].map(([id, hop]) => [
+        id,
+        this.time + 120 + (hop / last) * WAKE_TIME,
+      ]),
+    );
+  }
+
+  /** Lights everything that is still dark at once. */
+  finishWaking() {
+    for (const id of this.wakesAt.keys()) this.wakesAt.set(id, this.time);
+  }
+
+  private wakeNext() {
+    for (const [id, at] of this.wakesAt) {
+      if (this.time < at) continue;
+      this.wakesAt.delete(id);
+      this.wokenAt.set(id, this.time);
+      this.simulation.light(id);
+    }
   }
 
   private anyCell(): Cell | undefined {
@@ -294,6 +339,8 @@ export class NeuronEngine {
     this.held = null;
     this.flashes = [];
     this.looks.clear();
+    this.wakesAt.clear();
+    this.wokenAt.clear();
     this.graph = seedNetwork(
       this.size,
       this.limit.start,
@@ -322,11 +369,13 @@ export class NeuronEngine {
   }
 
   private report() {
-    const counts = { cells: this.graph.size, fired: this.simulation.fired };
-    const text = `${counts.cells} ${counts.fired}`;
+    const cells = this.graph.size;
+    const { fired } = this.simulation;
+    const text = `${cells} ${fired}`;
     if (text === this.reported) return;
     this.reported = text;
-    this.options.onChange?.(counts);
+    const connections = [...this.graph.connections()].length;
+    this.options.onChange?.({ cells, connections, fired });
   }
 
   // --- Drawing -----------------------------------------------------------------
@@ -382,7 +431,11 @@ export class NeuronEngine {
     for (const cell of this.graph.cells()) {
       layers[cell.depth].push(cell);
       const look = this.lookOf(cell, budget);
-      const age = look ? (this.time - look.shownAt) / GROW_TIME : 0;
+      const since = Math.max(
+        look?.shownAt ?? this.time,
+        this.wakesAt.get(cell.id) ?? this.wokenAt.get(cell.id) ?? -Infinity,
+      );
+      const age = Math.max(0, (this.time - since) / GROW_TIME);
       grownTo.set(cell.id, 1 - (1 - Math.min(1, age)) ** 4);
     }
 
@@ -398,13 +451,31 @@ export class NeuronEngine {
       for (const cell of layer)
         this.drawOne(cell, grownTo.get(cell.id)!, opacity);
     this.drawPulses(opacity);
+    this.drawLabels();
     context.globalAlpha = 1;
+  }
+
+  /** The number of a cell, for a moment after the first signal reached it. */
+  private drawLabels() {
+    const { context, colors } = this;
+    context.font = this.labelFont;
+    context.fillStyle = colors.signal;
+    for (const [id, at] of this.wokenAt) {
+      const left = 1 - (this.time - at) / LABEL_TIME;
+      const cell = this.graph.get(id);
+      if (left <= 0 || !cell) continue;
+      if (cell.depth === 0) continue;
+      context.globalAlpha = Math.min(1, left * 2);
+      const name = `cell ${String(id).padStart(2, "0")}`;
+      context.fillText(name, cell.x + 20, cell.y - 16);
+    }
   }
 
   private drawOne(cell: Cell, grown: number, opacity: number) {
     const look = this.looks.get(cell.id);
     if (!look) return;
     const glow = this.simulation.glowOf(cell.id) * opacity;
+    if (grown <= 0) return;
     const size = 0.25 + 0.75 * grown;
     stampCell(this.context, cell, look.picture, size, glow, grown * opacity);
     if (glow > 0.05)
@@ -417,28 +488,19 @@ export class NeuronEngine {
       );
   }
 
-  /** Each signal is a dot of light with a short tail. */
   private drawPulses(opacity: number) {
-    const tail = 7;
     for (const pulse of this.simulation.pulses) {
       const from = this.graph.get(pulse.from);
       const to = this.graph.get(pulse.to);
       if (!from || !to) continue;
-      const curve = axonBetween(from, to);
-      const head = this.simulation.progress(pulse);
-      const size = 5 + pulse.strength * 6;
-      for (let step = 0; step < tail; step++) {
-        const at = head - step * 0.028;
-        if (at < 0) break;
-        const fade = 1 - step / tail;
-        stampGlow(
-          this.context,
-          this.glow,
-          pointOn(curve, at),
-          size * (0.5 + fade * 0.5),
-          pulse.strength * fade * opacity,
-        );
-      }
+      drawPulse(
+        this.context,
+        this.glow,
+        axonBetween(from, to),
+        this.simulation.progress(pulse),
+        pulse.strength,
+        opacity,
+      );
     }
   }
 

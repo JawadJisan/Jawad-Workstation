@@ -8,6 +8,10 @@ const variants = {
   secondary:
     "border-signal/40 bg-surface-lowest text-signal hover:border-signal hover:bg-surface",
   outline: "border-signal/60 text-signal hover:bg-signal hover:text-on-signal",
+  /* The two on green ground. */
+  ink: "border-on-signal bg-on-signal font-medium text-signal hover:bg-surface-lowest",
+  "ink-outline":
+    "border-on-signal text-on-signal hover:bg-on-signal hover:text-signal",
   quiet:
     "border-line bg-surface text-muted hover:border-signal hover:text-signal",
 } as const;

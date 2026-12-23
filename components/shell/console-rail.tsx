@@ -2,8 +2,8 @@ import Link from "next/link";
 
 import { commandLinks, site } from "@/content/site";
 
+import { ConsoleLog } from "./console-log";
 import { NetworkButton } from "./network-button";
-import { NetworkStatus } from "./network-status";
 
 const networkLines = [
   { command: "fire", note: "send a signal" },
@@ -45,7 +45,7 @@ export function ConsoleRail() {
           </span>
           <span className="sr-only group-open:hidden">Open the console</span>
         </summary>
-        <div className="flex flex-col gap-6 p-4">
+        <div className="flex h-[calc(100dvh-2.25rem)] flex-col gap-6 p-4">
           <p className="px-2 text-muted">
             <span className="text-signal">{site.prompt}:~$</span> help
           </p>
@@ -72,7 +72,7 @@ export function ConsoleRail() {
               </li>
             ))}
           </ul>
-          <NetworkStatus />
+          <ConsoleLog />
         </div>
       </details>
     </aside>

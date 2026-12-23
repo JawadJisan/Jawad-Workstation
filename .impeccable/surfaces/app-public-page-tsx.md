@@ -19,7 +19,7 @@ related_targets: ["components/shell/site-shell.tsx"]
 
 - **THESIS:** The page is a dish of living nerve cells under a microscope, and you can poke it. It refuses the developer-portfolio default of a text column beside a fake terminal window and a grid of equal cards.
 - **OWN-WORLD:** Near-black teal ground, fluorescent green cells with a few blue ones, fine vertical ribs over a slow blocky field. Host Grotesk Light in two tones of green for headlines; Space Mono only for commands and data. An editor frame: tab strip on top, dock at the bottom, console on the right. Cards are two stacked solid pieces, body and foot.
-- **STORY:** The visitor reads who Jawad is, pokes the background and sees it answer, opens the work or the CV, and gets in touch.
+- **STORY:** The dish wakes up. The visitor reads who Jawad is, pokes the background and sees it answer, meets the portrait, opens the work, sees each experience under its own stain and the tools wired together, and flies out through the cells into the footer to get in touch.
 - **FIRST VIEWPORT:** Neurons fill the whole width and gather on the right and along the bottom. One headline of up to 88px sits top left over the clear part. Bottom left: "Read the CV" as the filled button, "See the work" beside it. Bottom right: one line that says the cells react.
 - **FORM:** Editor frame around a live specimen. seed: none (pinned) "https://ethiack.com/info-hub inspred fromt this website themed, background, all of the things", then "Living neurons" and the approved plan, which names the first screen.
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
