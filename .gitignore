@@ -49,3 +49,8 @@ next-env.d.ts
 /server/db/generated
 /.postgres
 .neon
+
+# Impeccable working files (its surface briefs are kept)
+/.impeccable/questions
+/.impeccable/review
+/.impeccable/mocks

@@ -10,14 +10,16 @@ const newVisitor = () => ({
 });
 
 async function fillIn(page: Page, name = "Ada") {
-  await page.getByLabel("SENDER_NAME").fill(name);
-  await page.getByLabel("RETURN_ADDRESS").fill("ada@example.com");
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByLabel("Email").fill("ada@example.com");
   await page.getByRole("radio", { name: "Teaching" }).check();
-  await page.getByLabel("MESSAGE").fill("Hello Jawad, this is a test.");
+  await page
+    .getByLabel("Message", { exact: true })
+    .fill("Hello Jawad, this is a test.");
 }
 
 const send = (page: Page) =>
-  page.getByRole("button", { name: "./send_message" }).click();
+  page.getByRole("button", { name: "Send message" }).click();
 
 for (const javaScriptEnabled of [true, false]) {
   test.describe(`JavaScript ${javaScriptEnabled ? "on" : "off"}`, () => {
@@ -28,8 +30,8 @@ for (const javaScriptEnabled of [true, false]) {
       await page.goto("/contact");
       await fillIn(page);
       await send(page);
-      await expect(page.getByText("[ok] Message received")).toBeVisible();
-      await expect(page.getByLabel("MESSAGE")).toHaveValue("");
+      await expect(page.getByText("Message received")).toBeVisible();
+      await expect(page.getByLabel("Message", { exact: true })).toHaveValue("");
     });
 
     test("keeps what was typed when a field is wrong", async ({ page }) => {
@@ -38,10 +40,10 @@ for (const javaScriptEnabled of [true, false]) {
       await fillIn(page, "   ");
       await send(page);
 
-      const name = page.getByLabel("SENDER_NAME");
+      const name = page.getByLabel("Name", { exact: true });
       await expect(name).toHaveAccessibleDescription("Enter your name.");
       if (javaScriptEnabled) await expect(name).toBeFocused();
-      await expect(page.getByLabel("MESSAGE")).toHaveValue(
+      await expect(page.getByLabel("Message", { exact: true })).toHaveValue(
         "Hello Jawad, this is a test.",
       );
       await expect(page.getByRole("radio", { name: "Teaching" })).toBeChecked();
@@ -55,12 +57,12 @@ test("stops a visitor after three messages", async ({ page }) => {
     await page.goto("/contact");
     await fillIn(page);
     await send(page);
-    await expect(page.getByText("[ok] Message received")).toBeVisible();
+    await expect(page.getByText("Message received")).toBeVisible();
   }
   await page.goto("/contact");
   await fillIn(page);
   await send(page);
-  await expect(page.getByText("[error] Too many messages")).toBeVisible();
+  await expect(page.getByText("Too many messages")).toBeVisible();
 });
 
 test("is accessible, also with errors showing", async ({ page }) => {

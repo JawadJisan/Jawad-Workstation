@@ -1,4 +1,6 @@
-# Design tokens
+# Design tokens (first design, December 2026)
+
+> Kept for reference. The spec is now `DESIGN.md`, and the values are in `app/globals.css`.
 
 Extracted from the 30 Stitch screens in `docs/design/stitch-code/` (rendered to
 `docs/design/screens/`) and from `stitch-code/design-system.md`. All 30 screens embed the same

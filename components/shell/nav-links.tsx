@@ -18,8 +18,8 @@ function LinkList({ pathname }: { pathname: string | null }) {
         key={href}
         href={href}
         aria-current={current ? "page" : undefined}
-        className={`py-1 font-mono text-label-md transition-colors hover:text-signal ${
-          current ? "text-signal" : "text-muted"
+        className={`flex min-h-10 items-center rounded-md px-3 text-body-md whitespace-nowrap transition-colors hover:text-signal ${
+          current ? "bg-surface-high text-signal" : "text-muted"
         }`}
       >
         {label}

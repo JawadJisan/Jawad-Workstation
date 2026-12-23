@@ -3,7 +3,7 @@
 /* Design references hold Stitch class names that must not end up in our CSS. */
 @source not "../docs";
 
-/* Values are documented in docs/design/tokens.md. The site is dark only. */
+/* The rules behind these values are in DESIGN.md. The site is dark only. */
 @theme {
   --color-base: #0b191b;
   --color-surface-lowest: #031012;
@@ -14,6 +14,8 @@
 
   --color-signal: #5eff88;
   --color-signal-soft: #90d797;
+  /* Second tone of large headlines, and text at rest that wakes up. */
+  --color-signal-dim: #3f9f60;
   --color-on-signal: #003914;
   --color-neuron: #7bd0ff;
   --color-text: #d6e5e8;
@@ -23,6 +25,14 @@
   --color-warn: #facc15;
   --color-error: #ffb4ab;
 
+  --text-hero: clamp(2.625rem, 1.2rem + 5.4vw, 5.75rem);
+  --text-hero--line-height: 0.98;
+  --text-hero--letter-spacing: -0.035em;
+  --text-hero--font-weight: 300;
+  --text-display: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 300;
   --text-display-lg: 56px;
   --text-display-lg--line-height: 64px;
   --text-display-lg--letter-spacing: -1.2px;
@@ -64,6 +74,7 @@
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 12px;
+  --radius-lg: 16px;
 
   --default-transition-duration: 120ms;
   --default-transition-timing-function: ease-out;
@@ -93,14 +104,24 @@
 
 /* next/font sets these variables on <html>, so they resolve at runtime. */
 @theme inline {
-  --font-display: var(--font-space-grotesk), sans-serif;
-  --font-body: var(--font-ubuntu), sans-serif;
+  --font-display: var(--font-host-grotesk), sans-serif;
+  --font-body: var(--font-host-grotesk), sans-serif;
   --font-mono: var(--font-space-mono), monospace;
 }
 
 @layer base {
   html {
     color-scheme: dark;
+    scrollbar-color: var(--color-line) var(--color-surface-lowest);
+    scroll-behavior: smooth;
+    /* Anchors stop below the tab strip. */
+    scroll-padding-top: 4rem;
+  }
+
+  /* The cursor is over a cell that can be dragged. */
+  html[data-grab] body {
+    cursor: grab;
+    user-select: none;
   }
 
   body {
@@ -113,6 +134,62 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-signal;
+  }
+}
+
+/* Playing with the neurons: the page steps aside. `inert` is set with it. */
+#page {
+  transition: opacity 320ms var(--ease-spring);
+}
+html[data-play] {
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+html[data-play] #page {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The console takes its width from the page, and gives it back when closed. */
+@media (width >= 80rem) {
+  #page {
+    padding-right: 19rem;
+  }
+  #page:has(#console:not([open])) {
+    padding-right: 2.25rem;
+  }
+}
+
+/* Large headlines start dim and light up as they are scrolled into view. */
+@utility wake {
+  color: var(--color-signal);
+
+  @supports (animation-timeline: view()) {
+    animation: wake linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 32%;
+  }
+}
+
+@keyframes wake {
+  from {
+    color: var(--color-signal-dim);
+  }
+}
+
+/* The canvas shows a picture made by scripts/neurons-still.mjs instead. */
+@utility still-without-js {
+  @media (scripting: none) {
+    background: url("/neurons.webp") right bottom / cover no-repeat;
+    opacity: 1 !important;
+  }
+}
+
+/* Buttons that do nothing without JavaScript. */
+@utility needs-js {
+  @media (scripting: none) {
+    display: none !important;
   }
 }
 
@@ -157,5 +234,6 @@
   *::after {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

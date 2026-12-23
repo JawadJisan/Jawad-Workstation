@@ -10,10 +10,16 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  // The dev server compiles a page the first time it is opened.
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL,
     trace: "on-first-retry",
+    // Test browsers draw without a graphics card, so a moving background would
+    // slow every test down. neurons.spec.ts turns the motion on.
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
     {

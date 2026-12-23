@@ -64,23 +64,23 @@ docs/adr/          # architecture decision records
 - Every terminal command also exists as a real link/button (a11y, works without JS).
 
 ## Design
-- Designs live in docs/design/screens (PNG, named by route) and docs/design/stitch-code (reference HTML only).
-- Match the screens visually, but build with our own components and theme tokens. Never copy Stitch HTML into app code.
+- `DESIGN.md` is the design spec. The direction for each surface is in `.impeccable/surfaces/`.
+- The Stitch screens in docs/design/ are old reference, no longer the spec. Never copy Stitch HTML into app code.
+- ethiack.com is the inspiration for the frame and the mood. Never copy its icons, lettering, photos or wording.
 - If a design and the PRD disagree, ask me.
 
 ## Workflow rules
 - **Plan before coding.** State the approach and the files you'll touch, then build.
 - **Small changes.** One focused change at a time; no drive-by refactors.
 - **Explain every change:** what changed, why, and how it was verified.
-- **Write tests for `lib/terminal/`** (Vitest) for every change there.
+- **Write tests for `lib/terminal/` and `components/network/`** (Vitest) for every change there.
 - Run typecheck, lint and tests before calling work done; report failures honestly.
 
-## Jawad writes the core data structures
-Jawad writes the core data-structure code himself: **trie, ring buffer, parser
-(tokenizer + recursive-descent), ANN graph** (`lib/terminal/`, `components/network/`).
-- Do **not** write or rewrite this code unless Jawad explicitly asks.
-- Do review it (correctness, edge cases, complexity vs. the PRD targets) and write or
-  extend its tests.
-- Point out bugs with a failing test or a clear explanation; let Jawad make the fix.
+## Core data structures
+**Trie, ring buffer, parser (tokenizer + recursive-descent) and ANN graph** (`lib/terminal/`,
+`components/network/`). Jawad handed these to Claude on 2026-12-23.
+- Keep them plain TypeScript, separate from React, with unit tests.
+- Write them so Jawad can study and explain them: small files, clear names, and comments that
+  give the reason and the complexity.
 
 @AGENTS.md

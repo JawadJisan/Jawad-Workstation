@@ -228,7 +228,7 @@ The guard test is `tests/integration/guard.test.ts`. From slice 3 on, the CI bui
 | Stored provider tokens | AES-256-GCM, key version prefix (`v1:`), row id as extra authenticated data | O(n) |
 | Signatures and tokens | HMAC-SHA256 + `timingSafeEqual`; share tokens are 32 random bytes, only the SHA-256 is stored | O(n) |
 
-Jawad writes the trie, ring buffer, parser and ANN graph. Nothing here touches them.
+The trie, ring buffer, parser and ANN graph live in `lib/terminal/` and `components/network/`. Nothing here touches them.
 
 ## 12. Later upgrades
 

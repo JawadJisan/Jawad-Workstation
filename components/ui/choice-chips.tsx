@@ -29,11 +29,13 @@ export function ChoiceChips({
             name={name}
             value={value}
             defaultChecked={value === defaultValue}
-            className="peer absolute inset-0 cursor-pointer appearance-none rounded-sm"
+            className="peer absolute inset-0 cursor-pointer appearance-none rounded-md"
           />
           <span
-            className={`block rounded-sm border border-line bg-surface px-4 py-1 font-mono text-muted transition-colors peer-checked:border-signal peer-checked:bg-signal peer-checked:text-on-signal ${
-              size === "md" ? "text-label-md" : "text-label-sm"
+            className={`block rounded-md border border-line bg-surface text-muted transition-colors peer-checked:border-signal peer-checked:bg-signal peer-checked:text-on-signal ${
+              size === "md"
+                ? "px-4 py-2 text-body-md"
+                : "px-3 py-1 text-label-md"
             }`}
           >
             {label}

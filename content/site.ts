@@ -5,6 +5,10 @@
  */
 export const TODO = "TODO(jawad)";
 
+/** Visitors never see a TODO: an unknown fact is left out instead. */
+export const known = (value: string): string | undefined =>
+  value.includes(TODO) ? undefined : value;
+
 /** Stands in for a slug or tag while there are no published posts. */
 export const NO_ENTRIES = "__none__";
 
@@ -20,13 +24,24 @@ export const site = {
 
 /** The main navigation, the same on every page. */
 export const navItems = [
-  { label: "~/index", href: "/" },
-  { label: "~/about", href: "/about" },
-  { label: "~/projects", href: "/projects" },
-  { label: "~/training-log", href: "/training-log" },
-  { label: "~/blog", href: "/blog" },
-  { label: "~/contact", href: "/contact" },
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Projects", href: "/projects" },
+  { label: "Training log", href: "/training-log" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact", href: "/contact" },
 ] as const;
+
+/** The tabs above a page, one for each section that has this id. */
+export const pageSections: Readonly<
+  Record<string, readonly { id: string; label: string }[]>
+> = {
+  "/": [
+    { id: "work", label: "work" },
+    { id: "journey", label: "journey" },
+    { id: "contact", label: "contact" },
+  ],
+};
 
 /** Terminal commands that open a page, from the routes table in the PRD. */
 export const commandLinks = [

@@ -11,11 +11,10 @@ const links = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface-lowest/95 font-mono text-label-md text-muted">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 md:px-6">
-        <p className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
-          {site.prompt} {"//"} {site.version}
+    <footer className="border-t border-line/50 bg-surface-lowest text-body-md text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-4 px-4 pt-6 pb-28 md:px-6">
+        <p>
+          {site.owner}, {site.name}
         </p>
         <nav aria-label="Footer" className="flex items-center gap-6">
           {links.map(({ label, href }) => (

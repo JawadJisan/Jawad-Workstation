@@ -40,7 +40,7 @@ Success means:
 - **A web instructor:** he explains things clearly and writes for students. The writing itself is
   evidence.
 - **The site is a working build, not a template.** It has its own command parser and trie, a
-  neural-network canvas and a passkey-secured dashboard. Jawad writes those core parts himself.
+  neural-network canvas and a passkey-secured dashboard.
 
 ## Operating Context
 
@@ -63,8 +63,8 @@ Success means:
   - Lighthouse performance 90+ and accessibility 95+.
 - **ANN canvas:** loads after first paint, at most about 60 nodes on desktop and 25 on mobile, and
   stops when the tab is hidden.
-- **Jawad writes the core data structures** (terminal parser and trie, ring buffer, ANN graph). The
-  design leaves room for them and does not replace them.
+- **The core data structures are plain, tested TypeScript** (terminal parser and trie, ring buffer,
+  ANN graph), written so Jawad can explain them. Never claim on the site that he wrote them by hand.
 - **Deadline:** the whole project ships by 12 January 2027.
 
 ## Brand Commitments
