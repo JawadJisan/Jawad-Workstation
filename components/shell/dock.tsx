@@ -21,6 +21,7 @@ export function Dock() {
     // lets clicks through, so the cells beside the dock still react.
     <div className="pointer-events-none sticky bottom-0 z-30 -mt-24 flex h-24 items-end justify-center p-3 md:p-5">
       <nav
+        id="dock"
         aria-label="Primary"
         data-solid
         className="pointer-events-auto relative flex w-full max-w-md items-stretch gap-1 rounded-lg border border-signal/40 bg-surface-lowest p-1 lg:w-auto lg:max-w-none"

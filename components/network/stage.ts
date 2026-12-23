@@ -8,15 +8,27 @@ export type Scene = {
   /** Goes to a state worth looking at, for visitors who prefer reduced motion. */
   settle?(): void;
   hover?(point: Point | null): void;
+  /**
+   * For scenes that show something from outside. `repaint` only does something
+   * while the picture stands still. Returns the function that stops watching.
+   */
+  watch?(repaint: () => void): () => void;
 };
 
-/** In a stack of cards: the next one already lies on top of this one. */
+/** In a stack of cards: the next one lies over a good part of this one. */
 function isBuried(canvas: HTMLCanvasElement): boolean {
   const next = canvas.closest("li")?.nextElementSibling;
   if (!next) return false;
-  const { top } = canvas.getBoundingClientRect();
-  return next.getBoundingClientRect().top <= top + 8;
+  const { top, height } = canvas.getBoundingClientRect();
+  return next.getBoundingClientRect().top <= top + height * 0.65;
 }
+
+/**
+ * The console slides open or shut right now, see `console-motion.tsx`. Drawings
+ * stand still for that moment, so the browser has all its time for the motion.
+ */
+export const isPageMoving = () =>
+  document.documentElement.dataset.console !== undefined;
 
 /** Sharper than this is not visible in moving drawings. */
 const MOST_PIXELS = 1.5;
@@ -59,7 +71,7 @@ export function runScene(
 
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    if (isBuried(canvas)) {
+    if (isPageMoving() || isBuried(canvas)) {
       last = now;
       return;
     }
@@ -86,12 +98,21 @@ export function runScene(
     startOrStop();
   };
 
+  const unwatch = scene.watch?.(() => {
+    if (!reduced.matches) return;
+    scene.settle?.();
+    paint(0);
+  });
   const sizes = new ResizeObserver(resize);
   sizes.observe(canvas);
-  const visible = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    startOrStop();
-  });
+  const visible = new IntersectionObserver(
+    ([entry]) => {
+      onScreen = entry.isIntersecting;
+      startOrStop();
+    },
+    // A thin strip at the edge of the screen can stand still.
+    { rootMargin: "-10% 0px" },
+  );
   visible.observe(canvas);
   document.addEventListener("visibilitychange", startOrStop);
   reduced.addEventListener("change", changeMotion);
@@ -100,6 +121,7 @@ export function runScene(
 
   return () => {
     cancelAnimationFrame(frame);
+    unwatch?.();
     sizes.disconnect();
     visible.disconnect();
     document.removeEventListener("visibilitychange", startOrStop);

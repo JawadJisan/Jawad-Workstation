@@ -6,19 +6,22 @@ import {
   pointOn,
   stampGlow,
 } from "../render";
-import type { Point, Scene } from "../stage";
+import type { Point } from "../stage";
 import { themeColor } from "../theme";
 
 /** The way from the back to the viewer takes about 16 seconds. */
 const SPEED = 0.058 / 1000;
 const LOOKS = 7;
-const turnsFor = (width: number) => (width < 700 ? 4 : 7);
+const turnsFor = (width: number) => (width < 700 ? 3 : 5);
 
-/** The footer: an endless flight through colored cells on a green ground. */
-class Flight implements Scene {
-  private path = new FlightPath(7, LOOKS);
+/** Behind the map, so the links in front stay easy to read. */
+const DIM = 0.32;
+
+/** An endless flight through glowing cells: the depth behind the map in the footer. */
+export class Flight {
+  private path = new FlightPath(5, LOOKS);
   private pictures: Picture[] = [];
-  private readonly ink = themeColor("on-signal");
+  private readonly fibre = themeColor("signal-dim");
   private readonly spark = drawGlow(themeColor("text"), 1.5);
   private size = { width: 0, height: 0 };
   private goal: Point = { x: 0, y: 0 };
@@ -32,30 +35,32 @@ class Flight implements Scene {
       this.path = new FlightPath(turnsFor(width), LOOKS);
     this.size = { width, height };
     if (this.pictures.length) return;
-    // Dark versions of the dyes: light ones would vanish on the green.
-    const dark = (name: string) =>
-      `color-mix(in oklab, ${themeColor(name)} 55%, ${this.ink})`;
-    const colors = [
-      this.ink,
-      dark("neuron"),
-      this.ink,
-      dark("stain-violet"),
-      this.ink,
-      dark("stain-amber"),
-      this.ink,
+    const names = [
+      "signal",
+      "neuron",
+      "signal",
+      "stain-violet",
+      "signal-dim",
+      "stain-amber",
+      "signal-dim",
     ];
-    this.pictures = colors.map((color, index) =>
+    this.pictures = names.map(themeColor).map((color, index) =>
       drawCell(
         { depth: 1, seed: 5150 + index * 77 },
         {
-          base: this.ink,
+          base: themeColor("base"),
           signal: color,
           neuron: color,
-          text: themeColor("signal"),
+          text: themeColor("text"),
         },
-        2,
+        1.5,
       ),
     );
+  }
+
+  /** A little further on, for a picture that stands still. */
+  settle() {
+    this.path.step(0.02);
   }
 
   /** The flight leans a little to where the cursor is. */
@@ -100,7 +105,7 @@ class Flight implements Scene {
       const half = (picture.half * 0.32) / cell.z;
       const { x, y } = this.place(cell);
       if (!this.isOnScreen(x, y, half)) continue;
-      context.globalAlpha = FlightPath.opacity(cell.z) * 0.85;
+      context.globalAlpha = FlightPath.opacity(cell.z) * DIM;
       context.drawImage(picture.canvas, x - half, y - half, half * 2, half * 2);
     }
     context.globalAlpha = 1;
@@ -108,7 +113,7 @@ class Flight implements Scene {
 
   private drawLinks() {
     const { context } = this;
-    context.strokeStyle = this.ink;
+    context.strokeStyle = this.fibre;
     let index = 0;
     for (const [one, other] of this.path.links()) {
       index += 1;
@@ -133,7 +138,7 @@ class Flight implements Scene {
         },
         d,
       ] as const;
-      context.globalAlpha = opacity * 0.45;
+      context.globalAlpha = opacity * DIM;
       context.lineWidth = Math.min(3, 0.35 / one.z);
       context.beginPath();
       context.moveTo(a.x, a.y);
@@ -152,11 +157,8 @@ class Flight implements Scene {
         this.spark,
         pointOn(curve, head),
         Math.min(26, 3 / one.z),
-        opacity,
+        opacity * DIM * 1.6,
       );
     }
   }
 }
-
-export const flight = (context: CanvasRenderingContext2D) =>
-  new Flight(context);

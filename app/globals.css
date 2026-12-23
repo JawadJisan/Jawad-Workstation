@@ -183,6 +183,136 @@ html[data-play] #page {
   }
 }
 
+/* --- Moving between pages, and the console ------------------------------- */
+
+/* The frame has names of its own, so a moving page passes below it. */
+@media (prefers-reduced-motion: no-preference) {
+  #page > header {
+    view-transition-name: tabs;
+  }
+  #dock {
+    view-transition-name: dock;
+  }
+  #console {
+    view-transition-name: console;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*) {
+    display: none;
+  }
+}
+
+/* Clicks reach the page also while something moves. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(tabs),
+::view-transition-group(dock),
+::view-transition-group(console) {
+  z-index: 1;
+}
+::view-transition-group(*) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+::view-transition-old(.page) {
+  animation: page-leave 90ms ease-out both;
+}
+::view-transition-new(.page) {
+  animation: page-arrive 220ms var(--ease-spring) 40ms both;
+}
+/* From the map in the footer: into the chosen cell, which sets the variables. */
+/* The footer is somewhere else on the next page. Its picture stays put. */
+::view-transition-group(.into-cell) {
+  animation: none;
+  transform: translateY(var(--map-top, 0));
+}
+::view-transition-old(.into-cell) {
+  transform-origin: var(--cell-x, 50%) var(--cell-y, 50%);
+  animation: into-cell 220ms ease-in both;
+}
+::view-transition-new(.into-cell) {
+  display: none;
+}
+::view-transition-new(.page-fly) {
+  animation: page-arrive 260ms var(--ease-spring) 140ms both;
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes into-cell {
+  60% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* The console slides as one piece: its picture keeps its size and stays at the
+   left edge of a frame that grows or shrinks at the right edge of the screen. */
+html[data-console] {
+  &::view-transition-group(*) {
+    animation-duration: 280ms;
+  }
+  /* Adding up the light of two pictures is slow with this many of them. */
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation-duration: 160ms;
+    mix-blend-mode: normal;
+  }
+  /* Leaves first, so a text that breaks differently is not seen twice. */
+  &::view-transition-old(*) {
+    animation-duration: 80ms;
+  }
+  /* These only move or are cut off. Stretching them would be seen. */
+  &::view-transition-old(tabs),
+  &::view-transition-new(tabs),
+  &::view-transition-old(dock),
+  &::view-transition-new(dock) {
+    width: auto;
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+  }
+  &::view-transition-group(console) {
+    overflow: clip;
+    background: var(--color-surface-lowest);
+  }
+  &::view-transition-old(console),
+  &::view-transition-new(console) {
+    width: auto;
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+  }
+  &::view-transition-old(console) {
+    animation-duration: 120ms;
+  }
+  &::view-transition-new(console) {
+    animation-duration: 200ms;
+    animation-delay: 80ms;
+  }
+}
+
 /* Large headlines start dim and light up as they are scrolled into view. */
 @utility wake {
   color: var(--color-signal);
@@ -224,6 +354,34 @@ html[data-play] #page {
   );
 }
 
+/* The map in the footer: a winding path on phones, a network on wide screens. */
+@utility site-map {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  > li {
+    margin-left: var(--bend);
+    align-self: flex-start;
+  }
+
+  @media (width >= 48rem) {
+    display: block;
+    position: relative;
+    min-height: 24rem;
+
+    > li {
+      position: absolute;
+      top: var(--y);
+      left: var(--x);
+      margin: 0;
+      /* The middle of the cell sits on the point, its name hangs below. */
+      transform: translate(-50%, -1.75rem);
+    }
+  }
+}
+
 /* The engraved grid of a counting chamber, the glass that cells are counted on. */
 @utility counting-grid {
   background-image:
@@ -259,8 +417,35 @@ html[data-play] #page {
 /* A card that stays below the bars of the cards before it. */
 @utility stacked {
   @media (width >= 48rem) and (height >= 40rem) {
+    --bar: 4.5rem;
+    --after: calc(var(--cards) - 1 - var(--index));
+
     position: sticky;
-    top: calc(3.25rem + var(--index) * 4.5rem);
+    top: calc(3.25rem + var(--index) * var(--bar));
+    /* As high as the screen allows, below the bars and above the dock. */
+    height: min(
+      29.5rem,
+      100svh - 3.25rem - (var(--cards) - 1) * var(--bar) - 6rem
+    );
+    /* A pinned card lets go when the end of the list reaches its lower margin.
+       With one bar of margin for each card that follows, all cards let go at
+       the same moment and leave as one block. It needs equal heights. */
+    margin-bottom: calc(var(--after) * var(--bar));
+
+    /* Takes back the margin of the card before, so no gap is seen. */
+    &:not(:first-child) {
+      margin-top: calc((var(--after) + 1) * var(--bar) * -1);
+    }
+  }
+}
+
+/* Room at the end of the list, where the finished stack rests for a moment. */
+@utility stack-rest {
+  @media (width >= 48rem) and (height >= 40rem) {
+    &::after {
+      content: "";
+      height: 35svh;
+    }
   }
 }
 

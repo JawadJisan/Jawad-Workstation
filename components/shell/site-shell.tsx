@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, ViewTransition } from "react";
 
 import { Neurons } from "@/components/network/neurons";
 
@@ -21,10 +21,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="flex flex-1 flex-col">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex flex-1 flex-col outline-none"
+        >
           {children}
         </main>
-        <SiteFooter />
+        {/* A click on the map flies into the chosen cell. */}
+        <ViewTransition update={{ fly: "into-cell", default: "none" }}>
+          <SiteFooter />
+        </ViewTransition>
         <Dock />
         <ConsoleRail />
       </div>

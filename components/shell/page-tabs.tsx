@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { pageSections } from "@/content/site";
+import { glideTo, isPlainClick } from "@/lib/utils/glide";
 
 import { useSections } from "./use-sections";
 
@@ -77,11 +78,30 @@ function Tab({
   }`;
   // The page tab scrolls to the top. A Link to the same address does that.
   return page ? (
-    <Link href={href} className={className} aria-current="page">
+    <Link
+      href={href}
+      className={className}
+      aria-current="page"
+      onClick={(event) => {
+        if (!isPlainClick(event)) return;
+        event.preventDefault();
+        glideTo(null);
+      }}
+    >
       {label}
     </Link>
   ) : (
-    <a href={href} className={className}>
+    <a
+      href={href}
+      className={className}
+      onClick={(event) => {
+        if (!isPlainClick(event)) return;
+        event.preventDefault();
+        // The browser does the rest on arrival: the address, and where Tab
+        // goes on from.
+        glideTo(href.slice(1), () => (location.hash = href));
+      }}
+    >
       {label}
     </a>
   );

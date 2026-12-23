@@ -91,6 +91,8 @@ test.afterAll(async () => {
 });
 
 test("strangers are sent to the login page", async ({ request }) => {
+  // Opens many pages for the first time, and the dev server compiles each one.
+  test.slow();
   for (const cookie of ["", "better-auth.session_token=forged.forged"]) {
     for (const path of ["/dashboard", "/dashboard/settings/security"]) {
       await page.context().clearCookies();

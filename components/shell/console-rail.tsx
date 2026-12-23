@@ -3,6 +3,7 @@ import Link from "next/link";
 import { commandLinks, site } from "@/content/site";
 
 import { ConsoleLog } from "./console-log";
+import { ConsoleMotion } from "./console-motion";
 import { NetworkButton } from "./network-button";
 
 const networkLines = [
@@ -75,6 +76,7 @@ export function ConsoleRail() {
           <ConsoleLog />
         </div>
       </details>
+      <ConsoleMotion />
     </aside>
   );
 }

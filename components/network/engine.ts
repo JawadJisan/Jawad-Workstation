@@ -17,6 +17,7 @@ import {
   strokeAxon,
 } from "./render";
 import { Simulation } from "./simulate";
+import { isPageMoving } from "./stage";
 import { themeColor } from "./theme";
 import { wakeOrder } from "./wake";
 
@@ -156,6 +157,7 @@ export class NeuronEngine {
       // Quiet pages get by with 30 pictures a second.
       if (elapsed < (this.dimmed ? 48 : this.options.quiet ? 30 : 0)) return;
       this.lastFrame = now;
+      if (isPageMoving()) return;
       this.step(Math.min(50, elapsed));
       this.draw();
     };

@@ -133,7 +133,7 @@ test("choosing a tool shows its connections", async ({ page }) => {
   await expect(tool).toHaveAttribute("aria-pressed", "false");
 });
 
-test("the footer flies on every public page", async ({ page }) => {
+test("the footer map runs on every public page", async ({ page }) => {
   for (const path of ["/", "/projects", "/contact"]) {
     await page.goto(path);
     const footer = page.getByRole("contentinfo");

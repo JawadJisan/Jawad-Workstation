@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /** Each scene is its own file, downloaded when its section comes near. */
 const scenes = {
-  flight: () => import("./scenes/flight").then((file) => file.flight),
+  atlas: () => import("./scenes/atlas").then((file) => file.atlas),
   layers: () => import("./scenes/role").then((file) => file.layers),
   broadcast: () => import("./scenes/role").then((file) => file.broadcast),
   exchange: () => import("./scenes/role").then((file) => file.exchange),

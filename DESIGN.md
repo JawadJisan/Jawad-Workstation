@@ -91,9 +91,9 @@ ethiack.com inspired the frame and the mood. Its icons, lettering, photos and wo
   cards, `surface-high` for hover.
 - **Dyes** (`stain-violet`, `stain-amber`, and `neuron` as the third): one per kind of experience, as
   cells are stained to tell them apart. Violet learns, amber teaches, blue builds. Nowhere else,
-  except deep versions of them on the cells in the footer.
-- **Dish** (`dish`): the pale ground behind the portrait. **Solid signal** is the ground of the
-  footer. Both take `on-signal` for text, the `ink` buttons, and `data-light` for a dark focus ring.
+  except on the cells of the map in the footer, where the training log is violet and the blog amber.
+- **Dish** (`dish`): the pale ground behind the portrait, the only light section. It takes
+  `on-signal` for text, the `ink` buttons, and `data-light` for a dark focus ring.
 - Body text is `text` or `muted`. `faint` is for notes and dates.
 
 ## Typography
@@ -133,17 +133,25 @@ cells is the only hard-edged shape. The portrait and the footer take their upper
 - **Portrait** (`components/home/portrait.tsx`): the photo goes from blocks to sharp while scrolling
   and breaks up near the cursor. The name is written in connected cells. The photo is only
   recolored, never changed.
-- **Experience stack**: cards lie down on each other and keep their title bars visible. Each one
-  plays a small network that behaves like the role.
+- **Experience stack**: cards lie down on each other and keep their title bars visible. The
+  finished stack rests for a moment, then all cards leave together. Each one plays a small network
+  that behaves like the role, and stands still once the next card covers it.
 - **Tools**: a chosen tool sinks and grows fibres to the tools it works with. The same relations are
   written on every tile.
-- **Footer** (`components/network/scenes/flight.ts`): an endless flight through a tunnel of cells, on
-  every public page. Words on it bring their own green ground.
+- **Footer** (`components/shell/site-map.tsx`, `components/network/scenes/atlas.ts`): the site as a
+  nerve network, on every public page. One cell per page; opened pages stay lit, ways that were taken
+  grow stronger, the open page has a ring and the next suggestion breathes. The links are normal
+  links, and the canvas draws each cell where its link is. Phones get a winding path. The trail stays
+  in the browser tab, and the privacy page says so. Behind the map is a dim, endless flight.
 - **Scenes** (`components/network/scene-canvas.tsx`): load when their section comes near and run only
   while visible.
 - **Dock**: the main navigation. Below 1024 px the links open upwards from a menu button.
 - **Console**: every command is a real link or button. The log below it reports what really happened:
   measured times, counts, and the sections that were reached.
+- **Moving around**: the frame and the cells never move. A page leaves in 90 ms and the next one rises
+  in about 220 ms. From the map, the page opens out of its cell. The console slides in 280 ms while
+  headings and cards travel to their new places, and what you read stays where it is. Jumps to a
+  section take 420 ms at most, however far. With reduced motion all of this happens at once.
 - Solid things that lie over the cells carry `data-solid`, so a click on them does not fire a cell.
 
 ## Do's and Don'ts

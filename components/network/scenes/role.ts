@@ -172,9 +172,11 @@ class RoleScene implements Scene {
       neuron: this.color,
       text: themeColor("text"),
     };
-    this.pictures = this.cells
-      .slice(0, LOOKS)
-      .map((cell) => drawCell(cell, colors, scale));
+    // The drawings don't depend on the size of the card.
+    if (!this.pictures.length || scale !== this.scale)
+      this.pictures = this.cells
+        .slice(0, LOOKS)
+        .map((cell) => drawCell(cell, colors, scale));
     this.ribs = this.context.createPattern(
       drawRibs(themeColor("surface-lowest"), scale),
       "repeat",
