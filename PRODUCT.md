@@ -70,6 +70,7 @@ Success means:
 ## Brand Commitments
 
 - **Name:** `neural_shell`; the prompt is `jawad@neural_shell`.
+- **Logo:** a drawn signature "Jawad Jisan" and its first J as the mark (rules in `DESIGN.md`).
 - **Theme:** a terminal and a neural network, on a dark-only site.
 - **Voice:** plain first person ("I build…"), short sentences, concrete facts, a little dry. Terminal
   commands are small accents, not every label.

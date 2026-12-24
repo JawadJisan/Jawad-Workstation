@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { NeuronIcon } from "@/components/ui/icons";
+import { Mark } from "@/components/ui/logo";
 import { site } from "@/content/site";
 
 import { MobileMenu } from "./mobile-menu";
@@ -30,7 +30,7 @@ export function Dock() {
           href="/"
           className="flex items-center gap-2 rounded-md px-3 text-signal hover:bg-surface"
         >
-          <NeuronIcon />
+          <Mark className="h-6" />
           <span className="font-mono text-label-md font-bold">{site.name}</span>
         </Link>
         <div className="hidden items-stretch lg:flex">{links}</div>

@@ -157,6 +157,16 @@ cells is the only hard-edged shape. The portrait and the footer take their upper
   in about 220 ms. From the map, the page opens out of its cell. The console slides in 280 ms while
   headings and cards travel to their new places, and what you read stays where it is. Jumps to a
   section take 420 ms at most, however far. With reduced motion all of this happens at once.
+- **Logo** (`components/ui/logo.tsx`, drawn by `scripts/logo.mjs`): the signature "Jawad Jisan" and
+  its first J as the mark. The J has a cell as its dot, and its tail runs under the name like a nerve
+  fibre to a last cell. The mark stands in the dock, on login and in the dashboard; the signature
+  closes every page, where it is written as it scrolls into view, and signs the share images.
+  - Colors: signal green on the dark ground, dark green, white or black elsewhere. One color at a time.
+  - Smallest size: signature 120 px wide, mark with the loop 48 px high, simple mark 16 px.
+  - Clear space: the height of a small letter "a" around the signature, a quarter of its height
+    around the mark.
+  - It is a picture, so the name also stands next to it as text. To change it, change
+    `scripts/logo/name.mjs` and run `pnpm logo`. Files for other places are in `public/brand/`.
 - Solid things that lie over the cells carry `data-solid`, so a click on them does not fire a cell.
 
 ## Do's and Don'ts
@@ -167,4 +177,5 @@ cells is the only hard-edged shape. The portrait and the footer take their upper
 - **Don't** put a small label above a heading, a blinking cursor in a heading, or a `//` between words.
 - **Don't** show cards for things that don't exist yet.
 - **Don't** use raw hex values, shadows, or a lift on hover.
+- **Don't** stretch, tilt or outline the logo, set it in a font, or use Jawad's real legal signature.
 - **Don't** claim that Jawad wrote the neuron or terminal code by hand.
