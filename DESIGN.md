@@ -130,9 +130,12 @@ cells is the only hard-edged shape. The portrait and the footer take their upper
 - **Card light** (`components/network/card-field.tsx`): on hover or keyboard focus the light field
   fires where the cursor came in, follows it, and fades out in steps. The title and quiet text turn
   light and the button fills. The card itself never moves.
-- **Portrait** (`components/home/portrait.tsx`): the photo goes from blocks to sharp while scrolling
-  and breaks up near the cursor. The name is written in connected cells. The photo is only
-  recolored, never changed.
+- **Portrait** (`components/home/portrait.tsx`): the photo goes from blocks to sharp while scrolling.
+  The cursor is a microscope over it: tiles open into blocks with a network of cells inside, and
+  close again behind it in 0.7 s. The figure leans up to 12 px towards the cursor and ends in blocks
+  (`stepped-bottom`). The name is written in connected cells and stands still. The photo is cut out
+  and recolored by `scripts/portrait-photo.py`; the person in it is never changed. The originals
+  stay out of the repository.
 - **Experience stack**: cards lie down on each other and keep their title bars visible. The
   finished stack rests for a moment, then all cards leave together. Each one plays a small network
   that behaves like the role, and stands still once the next card covers it.

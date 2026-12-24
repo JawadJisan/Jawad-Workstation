@@ -354,6 +354,26 @@ html[data-console] {
   );
 }
 
+/* The lower edge of the portrait, in the same blocks. */
+@utility stepped-bottom {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 64px),
+    85% calc(100% - 64px),
+    85% calc(100% - 32px),
+    70% calc(100% - 32px),
+    70% 100%,
+    52% 100%,
+    52% calc(100% - 32px),
+    38% calc(100% - 32px),
+    38% 100%,
+    24% 100%,
+    24% calc(100% - 64px),
+    0 calc(100% - 64px)
+  );
+}
+
 /* The map in the footer: a winding path on phones, a network on wide screens. */
 @utility site-map {
   display: flex;

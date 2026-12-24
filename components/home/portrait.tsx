@@ -24,7 +24,7 @@ export function Portrait() {
           I build full-stack web apps, teach web development and study AI and
           machine learning.
         </p>
-        <div className="relative -z-10 aspect-4/5 w-full max-w-xl justify-self-center mix-blend-multiply lg:col-span-3 lg:max-w-none">
+        <div className="relative -z-10 aspect-4/5 w-full max-w-xl justify-self-center mix-blend-multiply stepped-bottom lg:col-span-3 lg:max-w-none">
           {portrait ? (
             // next/image would add 5 KB of JavaScript to every visit, for one
             // picture that is already a WebP in the right size.
@@ -33,13 +33,10 @@ export function Portrait() {
               src={portrait.src}
               alt={portrait.alt}
               loading="lazy"
-              className="absolute inset-0 size-full object-cover object-[50%_30%] grayscale transition-opacity duration-300 has-[+canvas[data-ready]]:opacity-0"
+              className="absolute inset-0 size-full object-cover object-[50%_30%] transition-opacity duration-300 has-[+canvas[data-ready]]:opacity-0"
             />
           ) : null}
-          <SceneCanvas
-            name="portrait"
-            className={`absolute inset-0 ${portrait ? "grayscale" : ""}`}
-          />
+          <SceneCanvas name="portrait" className="absolute inset-0" />
         </div>
         <div className="flex flex-col items-start gap-4 lg:self-start lg:pt-40 lg:pl-6">
           <p className="max-w-[22ch] text-body-lg text-pretty">

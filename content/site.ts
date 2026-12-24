@@ -24,11 +24,13 @@ export const site = {
 } as const;
 
 /**
- * The photo on the home page, for example
- * { src: "/jawad.webp", alt: "Jawad Jisan, smiling at the camera" }.
- * Without one, a living cell takes its place. TODO(jawad): send a photo.
+ * The photo on the home page, made by scripts/portrait-photo.py.
+ * With null, a living cell takes its place.
  */
-export const portrait = null as { src: string; alt: string } | null;
+export const portrait: { src: string; alt: string } | null = {
+  src: "/jawad.webp",
+  alt: "Jawad Jisan in a dark suit and tie, looking to the side",
+};
 
 /** The main navigation, the same on every page. */
 export const navItems = [
