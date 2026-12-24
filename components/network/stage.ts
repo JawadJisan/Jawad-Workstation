@@ -3,7 +3,7 @@ export type Point = { x: number; y: number };
 /** Something that draws itself into a canvas. Sizes and places are in CSS pixels. */
 export type Scene = {
   resize(width: number, height: number, scale: number): void;
-  /** Moves on by `elapsed` milliseconds and draws. The canvas is already empty. */
+  /** Moves on by `elapsed` milliseconds and draws. A 2D canvas is already empty. */
   draw(elapsed: number): void;
   /** Goes to a state worth looking at, for visitors who prefer reduced motion. */
   settle?(): void;
@@ -33,16 +33,29 @@ export const isPageMoving = () =>
 /** Sharper than this is not visible in moving drawings. */
 const MOST_PIXELS = 1.5;
 
-/**
- * Runs a scene: size, time and cursor. It only draws while the canvas is on the
- * screen and the tab is visible. Returns the function that ends it.
- */
+/** Runs a scene that draws with Canvas 2D. */
 export function runScene(
   canvas: HTMLCanvasElement,
   create: (context: CanvasRenderingContext2D) => Scene,
 ): () => void {
   const context = canvas.getContext("2d")!;
-  const scene = create(context);
+  return runStage(canvas, create(context), (scale) => {
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.globalAlpha = 1;
+    context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  });
+}
+
+/**
+ * Runs any scene: size, time and cursor. It only draws while the canvas is on
+ * the screen and the tab is visible. `clear` empties the canvas before every
+ * picture, unless the scene does that itself. Returns the function that ends it.
+ */
+export function runStage(
+  canvas: HTMLCanvasElement,
+  scene: Scene,
+  clear?: (scale: number) => void,
+): () => void {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // The canvas lets the pointer through, so its section listens instead.
   const area = canvas.closest<HTMLElement>("[data-scene]") ?? canvas;
@@ -52,9 +65,7 @@ export function runScene(
   let onScreen = false;
 
   function paint(elapsed: number) {
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    context.globalAlpha = 1;
-    context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    clear?.(scale);
     scene.draw(elapsed);
   }
 

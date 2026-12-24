@@ -23,13 +23,6 @@ export const site = {
     "Jawad's portfolio and blog: full-stack web projects, AI/ML learning notes and how they were built.",
 } as const;
 
-/**
- * The photo on the home page, for example
- * { src: "/jawad.webp", alt: "Jawad Jisan, smiling at the camera" }.
- * Without one, a living cell takes its place. TODO(jawad): send a photo.
- */
-export const portrait = null as { src: string; alt: string } | null;
-
 /** The main navigation, the same on every page. */
 export const navItems = [
   { label: "Home", href: "/" },

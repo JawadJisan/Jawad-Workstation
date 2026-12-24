@@ -8,7 +8,6 @@ const scenes = {
   layers: () => import("./scenes/role").then((file) => file.layers),
   broadcast: () => import("./scenes/role").then((file) => file.broadcast),
   exchange: () => import("./scenes/role").then((file) => file.exchange),
-  portrait: () => import("./scenes/portrait").then((file) => file.portrait),
 };
 
 /** A decorative canvas. The section around it carries `data-scene`. */
