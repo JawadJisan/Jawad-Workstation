@@ -5,17 +5,14 @@ import { ImageResponse } from "next/og";
 
 import { site } from "@/content/site";
 
+import { themeColors } from "./theme-colors";
+
 export const shareImageSize = { width: 1200, height: 630 };
 
-/** The image generator can't read CSS variables, so look the colors up. */
-function themeColors() {
-  // Read synchronously, so the images are made once during the build.
-  const css = readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
-  return (name: string) => {
-    const value = css.match(new RegExp(`--color-${name}:\\s*([^;]+);`))?.[1];
-    if (!value) throw new Error(`No --color-${name} in app/globals.css`);
-    return value;
-  };
+/** The signature as a picture, because the generator can't draw our component. */
+function signatureSource() {
+  const file = path.join(process.cwd(), "public/brand/signature-green.svg");
+  return `data:image/svg+xml;base64,${readFileSync(file).toString("base64")}`;
 }
 
 /** The picture that chat apps and social sites show next to a link. */
@@ -48,8 +45,18 @@ export function shareImage(title: string, command: string) {
       >
         {title}
       </div>
-      <div style={{ display: "flex", fontSize: 32, color: color("muted") }}>
-        {`${site.owner} · ${site.name}`}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          fontSize: 32,
+          color: color("muted"),
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- not a page */}
+        <img src={signatureSource()} alt="" width={430} height={130} />
+        {site.name}
       </div>
     </div>,
     shareImageSize,

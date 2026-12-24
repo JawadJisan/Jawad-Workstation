@@ -18,6 +18,7 @@
     "db:dev": "node scripts/dev-db.mjs",
     "db:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
+    "logo": "node scripts/logo.mjs",
     "owner:enrol": "node scripts/owner-enrol.mjs"
   },
   "dependencies": {

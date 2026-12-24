@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Neurons } from "@/components/network/neurons";
-import { TerminalIcon } from "@/components/ui/icons";
+import { Mark } from "@/components/ui/logo";
 import { site } from "@/content/site";
 
 /** Plain frame for login and the dashboard, until their designs are built. */
@@ -20,7 +20,7 @@ export function PrivateShell({
         <header className="border-b border-line bg-surface-dim/95">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-2 md:px-6 md:py-4">
             <Link href="/" className="flex items-center gap-2 rounded-xs">
-              <TerminalIcon className="text-signal" />
+              <Mark className="h-5 text-signal" />
               <span className="font-mono text-label-lg">{site.name}</span>
             </Link>
             {nav}

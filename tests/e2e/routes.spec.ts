@@ -29,6 +29,33 @@ test("the sitemap, feed and robots file list the content", async ({
   expect(await text("/robots.txt")).toContain("Disallow: /dashboard");
 });
 
+test("the tab icon, the phone icon and the manifest load", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const links = page.locator(
+    'link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]',
+  );
+  const addresses = await links.evaluateAll((all) =>
+    all.map((link) => link.getAttribute("href") ?? ""),
+  );
+  expect(addresses.map((address) => address.split("?")[0]).sort()).toEqual([
+    "/apple-icon.png",
+    "/favicon.ico",
+    "/icon.svg",
+    "/manifest.webmanifest",
+  ]);
+  for (const address of addresses)
+    expect((await request.get(address)).status()).toBe(200);
+
+  const { icons } = await (await request.get("/manifest.webmanifest")).json();
+  for (const { src } of icons)
+    expect((await request.get(src)).headers()["content-type"]).toBe(
+      "image/png",
+    );
+});
+
 for (const route of ["/", "/projects/uniconnect", "/blog/sample-post"]) {
   test(`${route} has a share image and its own address`, async ({
     page,

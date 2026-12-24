@@ -330,6 +330,66 @@ html[data-console] {
   }
 }
 
+/*
+ * The signature is written while it is scrolled into view, in the order of a hand:
+ * the first J, the letters, the line under them, and the cell at the end. A parent
+ * with `overflow: hidden` would stop it; `clip` does not.
+ */
+@utility signed {
+  @supports (animation-timeline: view()) {
+    view-timeline: --signed;
+
+    & > path {
+      animation: linear both;
+      animation-timeline: --signed;
+      animation-range: entry 60% entry calc(100% + 120px);
+    }
+    & > [data-ink="fibre"] {
+      animation-name: sign-fibre;
+    }
+    & > [data-ink="letters"],
+    & > [data-ink="cells"] {
+      animation-name: sign-letters;
+    }
+    & > [data-ink="end"] {
+      animation-name: sign-end;
+    }
+  }
+}
+
+/* The box of the fibre is as wide as the name, and the J takes its first fifth. */
+@keyframes sign-fibre {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  12%,
+  60% {
+    clip-path: inset(0 77% 0 0);
+  }
+  92%,
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sign-letters {
+  from,
+  10% {
+    clip-path: inset(0 100% 0 0);
+  }
+  62%,
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sign-end {
+  from,
+  90% {
+    opacity: 0;
+  }
+}
+
 /* The upper edge of a section in blocks, like the light behind the cells. */
 @utility stepped-top {
   clip-path: polygon(
