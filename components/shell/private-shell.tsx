@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { StaticMesh } from "@/components/network/static-mesh";
+import { Neurons } from "@/components/network/neurons";
 import { TerminalIcon } from "@/components/ui/icons";
 import { site } from "@/content/site";
 
@@ -15,7 +15,7 @@ export function PrivateShell({
 }) {
   return (
     <>
-      <StaticMesh />
+      <Neurons quiet />
       <div className="relative flex min-h-dvh flex-col">
         <header className="border-b border-line bg-surface-dim/95">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-2 md:px-6 md:py-4">

@@ -9,10 +9,20 @@ export type Milestone = {
   current?: boolean;
 };
 
+/** Something Jawad does or did, drawn as one card on the home page. */
+export type Role = Milestone & {
+  /** Decides the color and the cells of the card. */
+  role: "learn" | "teach" | "build";
+  /** The role in a few plain words. */
+  line: string;
+};
+
 /** Journey milestones named in the PRD. Dates and details are Jawad's to fill in. */
-export const milestones: readonly Milestone[] = [
+export const milestones: readonly Role[] = [
   {
     kind: "study",
+    role: "learn",
+    line: "Learning how machines learn",
     period: `${TODO}: dates`,
     org: "Phitron",
     title: "AI/ML Learning",
@@ -21,6 +31,8 @@ export const milestones: readonly Milestone[] = [
   },
   {
     kind: "work",
+    role: "teach",
+    line: "Teaching people to build for the web",
     period: `${TODO}: dates`,
     org: `${TODO}: organization`,
     title: "Web Instructor",
@@ -28,6 +40,8 @@ export const milestones: readonly Milestone[] = [
   },
   {
     kind: "work",
+    role: "build",
+    line: "Building web apps from browser to database",
     period: `${TODO}: dates`,
     org: `${TODO}: company`,
     title: "Full-Stack Developer",
@@ -43,14 +57,3 @@ export const degree: Milestone = {
   title: `${TODO}: degree`,
   body: `${TODO}: focus, thesis or result, if you want it on the CV.`,
 };
-
-/** Only tools the PRD says Jawad already works with, and no made-up percentages. */
-export const skillGroups = [
-  { title: "Web", tone: "signal", items: ["Next.js", "React", "TypeScript"] },
-  {
-    title: "Backend",
-    tone: "neuron",
-    items: ["Prisma", "Better Auth", "Resend"],
-  },
-  { title: "Testing & AI", tone: "text", items: ["Playwright", "Gemini API"] },
-] as const;

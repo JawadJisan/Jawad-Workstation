@@ -1,34 +1,62 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { SceneCanvas } from "@/components/network/scene-canvas";
+import { buttonStyles } from "@/components/ui/button";
 import { site } from "@/content/site";
 
-const links = [
-  { label: "cv", href: "/cv" },
-  { label: "blog", href: "/blog" },
-  { label: "contact", href: "/contact" },
-  { label: "privacy", href: "/privacy" },
-] as const;
+import { BackToTop, SiteMap, Suggestion, TrailRecorder } from "./site-map";
 
+/**
+ * The end of every page: the site as a small nervous system that learns from
+ * the visitor. Pages they opened stay lit, ways they took grow stronger.
+ */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface-lowest/95 font-mono text-label-md text-muted">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 md:px-6">
-        <p className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
-          {site.prompt} {"//"} {site.version}
+    <footer
+      data-scene
+      data-solid
+      data-covers
+      className="group/map relative isolate flex min-h-svh flex-col gap-8 overflow-hidden bg-surface-lowest px-4 pt-24 pb-28 stepped-top md:px-6"
+    >
+      <SceneCanvas name="atlas" className="absolute inset-0 -z-10" />
+      <Suspense>
+        <TrailRecorder />
+      </Suspense>
+      <div data-travels className="flex flex-col gap-4 md:max-w-xl">
+        <h2 className="font-display text-display text-signal">
+          Where to next?
+        </h2>
+        <p className="needs-js max-w-[44ch] text-body-lg text-muted">
+          This map learns from you: pages you open stay lit, and the ways you
+          take grow stronger. <Suggestion />
         </p>
-        <nav aria-label="Footer" className="flex items-center gap-6">
-          {links.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className="transition-colors hover:text-signal"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
       </div>
+      <nav aria-label="Footer" className="flex flex-1 flex-col gap-10">
+        <SiteMap />
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/contact" className={buttonStyles("primary", "md")}>
+              Write to me
+            </Link>
+            <Link href="/cv" className={buttonStyles("secondary", "md")}>
+              Read the CV
+            </Link>
+            <BackToTop className={buttonStyles("secondary", "md")} />
+          </div>
+          <p className="flex flex-wrap gap-x-5 text-body-md text-muted">
+            <span>
+              {site.fullName}, {site.name}
+            </span>
+            <Link
+              href="/privacy"
+              className="underline-offset-4 hover:text-signal hover:underline"
+            >
+              Privacy
+            </Link>
+          </p>
+        </div>
+      </nav>
     </footer>
   );
 }

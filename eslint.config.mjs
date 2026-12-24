@@ -97,6 +97,8 @@ const eslintConfig = defineConfig([
     // Prisma client and the local database
     "server/db/generated/**",
     ".postgres/**",
+    // Agent skills installed from other repositories (skills-lock.json)
+    ".claude/skills/**",
   ]),
   // Must stay last: turns off ESLint rules that conflict with Prettier.
   prettier,

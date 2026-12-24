@@ -1,2 +1,4 @@
 # Runs on Linux, which rejects Windows line endings.
 *.sh text eol=lf
+# Impeccable launcher, a shell script without the .sh extension.
+.claude/skills/impeccable/scripts/impeccable text eol=lf

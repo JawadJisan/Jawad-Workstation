@@ -68,6 +68,21 @@ const sections = [
     ],
   },
   {
+    title: "Your way through the site",
+    rows: [
+      {
+        label: "REMEMBERED",
+        value:
+          "Which pages you opened and which way you went, to draw the map at the end of each page",
+      },
+      {
+        label: "WHERE",
+        value: "Only in this browser tab. It is never sent to me",
+      },
+      { label: "HOW LONG", value: "Until you close the tab" },
+    ],
+  },
+  {
     title: "Services that handle data",
     rows: [
       {

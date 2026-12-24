@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Space_Mono, Ubuntu } from "next/font/google";
+import { Host_Grotesk, Space_Mono } from "next/font/google";
 
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/utils/site-url";
 
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const hostGrotesk = Host_Grotesk({
+  variable: "--font-host-grotesk",
   subsets: ["latin"],
 });
 
@@ -15,12 +15,6 @@ const spaceMono = Space_Mono({
   variable: "--font-space-mono",
   subsets: ["latin"],
   weight: ["400", "700"],
-});
-
-const ubuntu = Ubuntu({
-  variable: "--font-ubuntu",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -41,7 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${spaceMono.variable} ${ubuntu.variable}`}
+      data-scroll-behavior="smooth"
+      className={`${hostGrotesk.variable} ${spaceMono.variable}`}
     >
       <body>{children}</body>
     </html>
