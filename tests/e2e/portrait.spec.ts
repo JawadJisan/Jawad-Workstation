@@ -1,75 +1,78 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-/** Opens the section with the photo in the middle of the screen. */
-async function openPortrait(page: Page) {
-  await page.setViewportSize({ width: 1440, height: 900 });
+/** Opens the page with the figure on the screen. */
+async function openFigure(page: Page) {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const photo = page.locator("#jawad img");
-  await photo.evaluate((image) => {
+  await page.waitForLoadState("networkidle");
+  await page.locator("#jawad img").evaluate((image) => {
     const { top } = image.getBoundingClientRect();
     scrollTo({ top: top + scrollY - 40, behavior: "instant" });
   });
-  const canvas = page.locator("#jawad canvas");
-  await expect(canvas).toHaveAttribute("data-ready", "");
-  await expect
-    .poll(() =>
-      photo.evaluate((image) => (image as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
-  return { photo, canvas };
+  return page.locator("#jawad canvas");
 }
 
-const picture = (page: Page) =>
-  page
-    .locator("#jawad canvas")
-    .evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+test("the buttons change the photo and its description", async ({ page }) => {
+  const canvas = await openFigure(page);
+  const photo = page.locator("#jawad img");
+  const buttons = page.getByRole("group", { name: "Change the portrait" });
+  await expect(photo).toHaveAttribute("alt", /looking into the camera/);
 
-test("the photo has a description, and stands still with reduced motion", async ({
-  page,
-}) => {
-  const { photo, canvas } = await openPortrait(page);
-  await expect(photo).toHaveAttribute("alt", /Jawad Jisan/);
-  // The canvas really shows something: the suit in the lower middle is solid.
-  await expect
-    .poll(() =>
-      canvas.evaluate((element) => {
-        const { width, height } = element as HTMLCanvasElement;
-        const context = (element as HTMLCanvasElement).getContext("2d")!;
-        return context.getImageData(width / 2, height * 0.8, 1, 1).data[3];
-      }),
-    )
-    .toBe(255);
+  const smile = buttons.getByRole("button", { name: "Smile" });
+  await smile.click();
+  await expect(smile).toHaveAttribute("aria-pressed", "true");
+  await expect(photo).toHaveAttribute("alt", /smiling/);
+  await expect(photo).toHaveAttribute("src", "/portrait/smile.webp");
+  // With reduced motion there is only the picture: the figure never starts.
+  await expect(photo).toBeVisible();
+  await expect(canvas).not.toHaveAttribute("data-ready");
 
-  const before = await picture(page);
-  await canvas.hover({ force: true });
-  await page.waitForTimeout(300);
-  expect(await picture(page)).toBe(before);
+  const { violations } = await new AxeBuilder({ page })
+    .include("#jawad")
+    .analyze();
+  expect(violations).toEqual([]);
 });
 
-test("the cursor opens the photo, and it closes again", async ({ page }) => {
+test("the figure follows the cursor and changes its look", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const { canvas } = await openPortrait(page);
+  const canvas = await openFigure(page);
+  await expect(canvas).toHaveAttribute("data-ready", "");
+  await expect(canvas).toHaveAttribute("data-look", "straight");
+  await expect(canvas).toHaveAttribute("data-shows", "photo");
+
   const box = (await canvas.boundingBox())!;
+  /** Moves the cursor a little around a place until the check passes. */
+  const moveUntil = async (x: number, y: number, check: () => Promise<void>) =>
+    expect(async () => {
+      const shake = Math.random() * 4;
+      await page.mouse.move(
+        box.x + box.width * x + shake,
+        box.y + box.height * y,
+      );
+      await check();
+    }).toPass({ timeout: 30_000 });
+  const turn = async () => Number(await canvas.getAttribute("data-turn"));
 
-  /** Waits until two looks in a row are the same. */
-  async function atRest() {
-    let last = "";
-    await expect
-      .poll(async () => {
-        const now = await picture(page);
-        const same = now === last;
-        last = now;
-        return same;
-      })
-      .toBe(true);
-    return last;
-  }
-
-  // Next to the page there is no cursor in the section: nothing is open.
-  await page.mouse.move(1400, 300);
-  const closed = await atRest();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await expect.poll(() => picture(page)).not.toBe(closed);
-  await page.mouse.move(1400, 300);
-  await expect.poll(() => picture(page)).toBe(closed);
+  await moveUntil(0.1, 0.25, async () =>
+    expect(await turn()).toBeLessThan(-0.2),
+  );
+  await expect(canvas).toHaveAttribute("data-shows", "cells");
+  await moveUntil(0.9, 0.25, async () =>
+    expect(await turn()).toBeGreaterThan(0.2),
+  );
+  await moveUntil(0.5, 0.36, async () =>
+    expect(await canvas.getAttribute("data-look")).toBe("sunglasses"),
+  );
+  await moveUntil(0.5, 0.47, async () =>
+    expect(await canvas.getAttribute("data-look")).toBe("smile"),
+  );
+  // Outside the section it goes back to the photo that was chosen.
+  await page.mouse.move(1270, 300);
+  await expect(canvas).toHaveAttribute("data-look", "straight", {
+    timeout: 30_000,
+  });
+  await expect(canvas).toHaveAttribute("data-shows", "photo", {
+    timeout: 30_000,
+  });
 });

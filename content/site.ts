@@ -23,15 +23,6 @@ export const site = {
     "Jawad's portfolio and blog: full-stack web projects, AI/ML learning notes and how they were built.",
 } as const;
 
-/**
- * The photo on the home page, made by scripts/portrait-photo.py.
- * With null, a living cell takes its place.
- */
-export const portrait: { src: string; alt: string } | null = {
-  src: "/jawad.webp",
-  alt: "Jawad Jisan in a dark suit and tie, looking to the side",
-};
-
 /** The main navigation, the same on every page. */
 export const navItems = [
   { label: "Home", href: "/" },
