@@ -4,29 +4,66 @@ draft: false
 
 ## Problem
 
-TODO(jawad): who had the problem, what they did before UniConnect, and why that was not good enough.
+A department club has a lot to run: who is a member, who sits on the committee, which events are coming, who may join them, and who can give blood when someone needs it today.
+
+UniConnect puts all of that behind one account. What you see and what you may do follows from your department and your role. The first version covers three departments: CSE, ECE and BBA.
 
 ## Stack
 
-TODO(jawad): the tools you used and one reason for each choice.
+- **Next.js and Express in TypeScript:** two apps in one repository. They share their Zod schemas, so a form and the API check the same rules.
+- **PostgreSQL with Prisma:** 18 tables. Seats, payments and terms need transactions and row locks.
+- **Redis with BullMQ:** emails and nightly jobs run outside the request. Redis also counts the rate limits.
+- **Better Auth:** sessions in an HttpOnly cookie. A changed role counts from the next request.
+- **Gemini:** answers questions about clubs, events and announcements.
 
 ## My role
 
-TODO(jawad): what you built yourself, what others built, and how you worked together.
+I planned UniConnect, designed it and built both sides: the database, the API, the web app and the deployment.
 
 ## Architecture
 
-TODO(jawad): how a request moves through the system. Replace the steps below with the real ones.
+The browser only ever talks to Vercel. Next.js passes each API call on to Express with a shared secret, and Express refuses calls without it. That keeps the login cookie on one domain and closes the second way in.
 
 <Stages
-  label="REQUEST_FLOW // PLACEHOLDER"
-  steps={["TODO(jawad)", "TODO(jawad)", "TODO(jawad)", "TODO(jawad)"]}
+  label="REQUEST_FLOW"
+  steps={[
+    "Browser",
+    "Next.js on Vercel",
+    "Express on Render",
+    "PostgreSQL and Redis",
+  ]}
 />
+
+The AI assistant gets no special rights. Each search first applies the rules of the person who asks, so it can't tell you about a members-only event that you couldn't open yourself.
+
+<Callout label="STATE">
+
+Online payment is built but switched off, until the real payment provider is connected. The API runs on a free server that sleeps, so the first request after a quiet time is slow.
+
+</Callout>
 
 ## Screenshots
 
-TODO(jawad): two or three screenshots that show the main flow.
+<Figure
+  src="/projects/uniconnect-home.webp"
+  width={1120}
+  height={640}
+  alt="The UniConnect home page with the headline: The Operating System for University Clubs."
+>
+  The public home page.
+</Figure>
+
+<Figure
+  src="/projects/uniconnect-modules.webp"
+  width={1120}
+  height={600}
+  alt="Four panels: clubs and committees, cross-department events, the blood network and the AI chatbot."
+>
+  The four main modules, shown with sample data.
+</Figure>
 
 ## What I learned
 
-TODO(jawad): one thing that went wrong and what you would do differently.
+Locking a row is not enough. In one test, ten people register at the same moment for an event with three seats, and my first version let too many in.
+
+The query locked the event and counted the seats in one statement. A query that waits for a lock still counts with the picture from before the wait, so it missed the seats that were just taken. Now one statement takes the lock and the next one counts. Exactly three people get a seat, and the test makes sure it stays that way.

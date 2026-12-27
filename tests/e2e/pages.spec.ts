@@ -56,6 +56,26 @@ test("every nav link and terminal command opens a page", async ({
   }
 });
 
+test("the UniConnect page has its links and no open notes", async ({
+  page,
+}) => {
+  await page.goto("/projects/uniconnect");
+  const main = page.getByRole("main");
+  for (const href of [
+    "https://uni-connect-ist.vercel.app",
+    "https://github.com/JawadJisan/UniConnect",
+  ]) {
+    await expect(main.locator(`a[href="${href}"]`)).toBeVisible();
+  }
+  await expect(main).not.toContainText("TODO");
+  for (const picture of await main.locator("figure img").all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect(picture).toHaveJSProperty("complete", true);
+    await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+  }
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 test("the blog search narrows the list", async ({ page }) => {
   await page.goto("/blog");
   const post = page.getByRole("link", { name: "Sample post" });
