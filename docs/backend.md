@@ -5,7 +5,7 @@ How the server side works today and how to run it. The reasons are in `docs/adr/
 | Part | Phase | State |
 |---|---|---|
 | Contact form, daily job, SEO routes, CI | v1 | Built |
-| Auth, dashboard, sync, share links, apps | v2 | Auth, tasks, workstreams, notes and messages built, the rest designed in [backend-v2.md](backend-v2.md) |
+| Auth, dashboard, sync, share links, apps | v2 | Auth, projects, tasks, workstreams, notes and messages built, the rest designed in [backend-v2.md](backend-v2.md) |
 | AI | v3 | Designed in [backend-v2.md](backend-v2.md), not built |
 
 ## Run it on your machine
@@ -15,6 +15,8 @@ How the server side works today and how to run it. The reasons are in `docs/adr/
 3. `pnpm dev`. Without a Resend key, emails are printed in the terminal.
 
 To work offline, keep the addresses from `.env.example` and leave `pnpm db:dev` running in a second terminal. It starts a local Postgres and applies the migrations.
+
+`pnpm build` needs a database with all migrations, because the public pages read their projects from it. The one in `.env.local` works.
 
 `pnpm test` and `pnpm test:e2e` start and delete their own databases and never use Neon. Stop `pnpm dev` before `pnpm test:e2e`.
 
@@ -27,6 +29,13 @@ To work offline, keep the addresses from `.env.example` and leave `pnpm db:dev` 
 - **Use `localhost:3000`, not another port or address.** A passkey belongs to one host: those made on localhost don't work in production, and preview deployments can't sign in at all.
 - **Lost your passkey:** `/login/recovery` with a backup code and a TOTP code.
 - **Lost everything:** step 1 again. It resets TOTP and the backup codes, and ends every session. For production, run it once with `DATABASE_URL_UNPOOLED` set to the production address.
+
+## Projects
+
+- **Facts live in the database**, and are edited at `/dashboard/projects`: name, summary, role, stack, status and links. A saved change is on the public site at the next visit, without a deploy.
+- **The case study is a file:** `content/projects/<slug>.mdx`, with `draft: false` or `draft: true` at the top. The slug is the last part of the public address. A project without a file shows its facts and links only.
+- **Nothing is public by itself.** Publishing needs a summary. Archiving also makes a project private, and restoring keeps it private.
+- **Public pages read only from `server/services/public-projects.ts`.** It is cached until an action expires the tag in `lib/cache-tags.ts`, so visitors don't wake Neon. A change made directly in the database therefore doesn't show up until the next deploy.
 
 ## Neon branches
 
@@ -150,6 +159,6 @@ Runtime uses `DATABASE_URL` (pooled); migrations use `DATABASE_URL_UNPOOLED` (di
 | `/api/auth/[...all]` | Four passkey paths only, rate limited |
 | `/dashboard/*` | Owner only |
 | `actions/auth.ts` | Owner only, except `enrol` and `recover` |
-| `actions/{tasks,workstreams,notes,messages}.ts` | Owner only |
+| `actions/{projects,tasks,workstreams,notes,messages}.ts` | Owner only |
 | `/sitemap.xml`, `/robots.txt`, `/rss.xml`, share images | Public, static |
 | `sendMessage` in `actions/contact.ts` | Public. Origin check, honeypot, rate limit |

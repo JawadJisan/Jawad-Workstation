@@ -7,12 +7,13 @@ type NoteLink = {
   title: string;
   updatedAt: Date;
   workstream: { name: string } | null;
+  project: { name: string } | null;
 };
 
 export function NoteLinks({ notes }: { notes: NoteLink[] }) {
   return (
     <ul className="flex flex-col gap-2">
-      {notes.map(({ id, title, updatedAt, workstream }) => (
+      {notes.map(({ id, title, updatedAt, workstream, project }) => (
         <li key={id} className="border-line/40 pb-2 not-last:border-b">
           <Link
             href={`/dashboard/notes/${id}`}
@@ -21,8 +22,9 @@ export function NoteLinks({ notes }: { notes: NoteLink[] }) {
             {title}
           </Link>
           <p className="font-mono text-label-sm text-muted">
-            {workstream ? `${workstream.name} · ` : ""}
-            {formatTime(updatedAt)}
+            {[workstream?.name, project?.name, formatTime(updatedAt)]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </li>
       ))}

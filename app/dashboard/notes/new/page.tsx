@@ -6,7 +6,7 @@ import { container } from "@/components/ui/layout";
 import { PageIntro } from "@/components/ui/page-intro";
 import { SectionLabel } from "@/components/ui/section-label";
 import { requireOwner } from "@/server/auth/owner";
-import { listWorkstreams } from "@/server/services/workstreams";
+import { listAreas } from "@/server/services/areas";
 
 export const metadata: Metadata = { title: "New note" };
 export const instant = false;
@@ -15,8 +15,8 @@ export default async function NewNotePage({
   searchParams,
 }: PageProps<"/dashboard/notes/new">) {
   const owner = await requireOwner();
-  const { workstream } = await searchParams;
-  const areas = await listWorkstreams(owner);
+  const { workstream, project } = await searchParams;
+  const areas = await listAreas(owner);
 
   return (
     <div className={`${container} flex flex-col gap-8`}>
@@ -29,9 +29,10 @@ export default async function NewNotePage({
       </div>
       <Panel title="EDITOR">
         <NoteEditor
-          key={String(workstream)}
+          key={`${workstream} ${project}`}
           areas={areas}
           workstreamId={typeof workstream === "string" ? workstream : undefined}
+          projectId={typeof project === "string" ? project : undefined}
         />
       </Panel>
     </div>

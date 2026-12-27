@@ -2,6 +2,7 @@
 
 import {
   createWorkstreamInput,
+  projectWorkstreamInput,
   updateWorkstreamInput,
 } from "@/lib/schemas/work";
 import { ownerAction } from "@/server/auth/action";
@@ -23,4 +24,22 @@ export const updateWorkstream = ownerAction(
     entity: "Workstream",
   },
   (input, owner) => workstreams.updateWorkstream(owner, input),
+);
+
+export const linkProject = ownerAction(
+  {
+    action: "project.link-workstream",
+    schema: projectWorkstreamInput,
+    entity: "Project",
+  },
+  (input, owner) => workstreams.linkProject(owner, input),
+);
+
+export const unlinkProject = ownerAction(
+  {
+    action: "project.unlink-workstream",
+    schema: projectWorkstreamInput,
+    entity: "Project",
+  },
+  (input, owner) => workstreams.unlinkProject(owner, input),
 );

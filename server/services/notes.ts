@@ -16,7 +16,12 @@ const AREA_GONE = fail("NOT_FOUND", "That workstream or project is gone.");
 
 export async function listNotes(
   actor: Actor,
-  options: { search?: string; workstreamId?: string; archived?: boolean } = {},
+  options: {
+    search?: string;
+    workstreamId?: string;
+    projectId?: string;
+    archived?: boolean;
+  } = {},
 ) {
   allow(actor, "owner");
   return repository.listNotes({ ...options, limit: LIMIT });

@@ -49,7 +49,8 @@ test("every nav link and terminal command opens a page", async ({
   request,
 }) => {
   await page.goto("/");
-  for (const { href } of [...navItems, ...commandLinks]) {
+  const uniconnect = { href: "/projects/uniconnect" };
+  for (const { href } of [...navItems, ...commandLinks, uniconnect]) {
     await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
     expect((await request.get(href)).status(), href).toBe(200);
   }

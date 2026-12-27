@@ -31,7 +31,7 @@ export default async function NotesPage({
         <PageIntro
           eyebrow={<SectionLabel name="Notes.list" command="grep -i notes" />}
           title="Notes"
-          text="Markdown notes, on their own or attached to a workstream."
+          text="Markdown notes, on their own or attached to a workstream or project."
         />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <ViewLinks

@@ -11,27 +11,33 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { StatTiles } from "@/components/ui/stat-tiles";
 import { Tag } from "@/components/ui/tag";
 import { Window } from "@/components/ui/window";
-import { COMING_SOON_SLOTS, projects } from "@/content/projects";
+import { COMING_SOON_SLOTS, NO_SUMMARY } from "@/content/projects";
 import { site } from "@/content/site";
 import { pad } from "@/lib/utils/format";
+import { listPublicProjects } from "@/server/services/public-projects";
 
 export const metadata: Metadata = {
   title: "Projects",
   description: "Case studies of the projects Jawad has built.",
 };
 
-const stats = [
-  { label: "ENTRIES", value: pad(projects.length), tone: "signal" },
-  {
-    label: "LIVE",
-    value: pad(projects.filter((project) => project.live).length),
-    tone: "neuron",
-  },
-  { label: "QUEUED", value: pad(COMING_SOON_SLOTS), tone: "text" },
-] as const;
+type Project = Awaited<ReturnType<typeof listPublicProjects>>[number];
 
-export default function ProjectsPage() {
-  const latest = projects[0];
+const isLive = (project: Project) =>
+  project.links.some(({ kind }) => kind === "LIVE");
+
+export default async function ProjectsPage() {
+  const projects = await listPublicProjects();
+  const latest = projects.at(0);
+  const stats = [
+    { label: "ENTRIES", value: pad(projects.length), tone: "signal" },
+    {
+      label: "LIVE",
+      value: pad(projects.filter(isLive).length),
+      tone: "neuron",
+    },
+    { label: "QUEUED", value: pad(COMING_SOON_SLOTS), tone: "text" },
+  ] as const;
 
   return (
     <>
@@ -73,7 +79,7 @@ export default function ProjectsPage() {
                     <span aria-hidden="true">drwxr-xr-x </span>
                     {project.updated}
                   </p>
-                  <Tag tone={project.live ? "solid" : "neuron"}>
+                  <Tag tone={isLive(project) ? "solid" : "neuron"}>
                     {project.status}
                   </Tag>
                 </div>
@@ -90,7 +96,7 @@ export default function ProjectsPage() {
                   </Link>
                 </h3>
                 <p className="text-body-md text-pretty text-muted">
-                  {project.summary}
+                  {project.summary || NO_SUMMARY}
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/40 pt-1 font-mono text-label-sm">
                   <span className="text-neuron">
@@ -139,22 +145,27 @@ export default function ProjectsPage() {
                   <KeyValues
                     divided
                     rows={[
-                      { label: "STATUS", value: latest.status, tone: "signal" },
+                      {
+                        label: "STATUS",
+                        value: latest.status,
+                        tone: "signal" as const,
+                      },
                       { label: "ROLE", value: latest.role },
                       {
                         label: "STACK",
                         value: latest.stack.join(" • "),
-                        tone: "neuron",
+                        tone: "neuron" as const,
                       },
                       { label: "UPDATED", value: latest.updated },
-                    ]}
+                      // An empty fact is left out.
+                    ].filter(({ value }) => value)}
                   />
                   <div className="flex flex-col gap-1 rounded-sm border border-line/60 bg-surface-low p-4">
                     <p className="font-mono text-label-sm text-signal">
                       # {latest.name}
                     </p>
                     <p className="text-body-md text-pretty text-muted">
-                      {latest.summary}
+                      {latest.summary || NO_SUMMARY}
                     </p>
                   </div>
                 </div>

@@ -42,7 +42,8 @@ export default defineConfig({
   globalSetup: "./tests/e2e/global-setup.ts",
   webServer: {
     command: "pnpm dev",
-    url: baseURL,
+    // Works without the database, which starts after this server.
+    url: `${baseURL}/api/health`,
     // A server that is already running may be connected to Neon, and the tests
     // would write their messages there.
     reuseExistingServer: false,

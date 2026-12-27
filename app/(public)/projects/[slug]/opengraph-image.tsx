@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { projects } from "@/content/projects";
+import { decodeParam } from "@/lib/utils/slug";
 import { shareImage, shareImageSize } from "@/lib/utils/share-image";
+import { getPublicProject } from "@/server/services/public-projects";
 
 export const alt = "Name of the project";
 export const size = shareImageSize;
@@ -11,7 +12,7 @@ export const contentType = "image/png";
 export { generateStaticParams } from "./page";
 
 export default async function Image({ params }: PageProps<"/projects/[slug]">) {
-  const { slug } = await params;
-  const project = projects.find((item) => item.slug === slug) ?? notFound();
+  const slug = decodeParam((await params).slug);
+  const project = (await getPublicProject(slug)) ?? notFound();
   return shareImage(project.name, `cat ${slug}`);
 }

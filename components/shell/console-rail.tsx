@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { commandLinks, site } from "@/content/site";
+import { listPublicProjects } from "@/server/services/public-projects";
 
 import { ConsoleLog } from "./console-log";
 import { ConsoleMotion } from "./console-motion";
@@ -16,7 +17,6 @@ const networkLines = [
 const notes: Record<string, string> = {
   whoami: "about me",
   "ls projects": "all projects",
-  "cat uniconnect": "a case study",
   train: "training log",
   "ls blog": "all posts",
   cv: "one page",
@@ -30,7 +30,15 @@ const line =
  * The console on the right of wide screens. A native <details>, so it opens and
  * closes without JavaScript. Every command in it is a real link or button.
  */
-export function ConsoleRail() {
+export async function ConsoleRail() {
+  const [project] = await listPublicProjects();
+  const commands = commandLinks.flatMap(({ command, href }) => {
+    const link = { command: command as string, href: href as string };
+    if (href !== "/projects" || !project) return [link];
+    const { slug } = project;
+    return [link, { command: `cat ${slug}`, href: `/projects/${slug}` }];
+  });
+
   return (
     <aside aria-label="Console" data-solid className="hidden xl:block">
       <details
@@ -51,11 +59,13 @@ export function ConsoleRail() {
             <span className="text-signal">{site.prompt}:~$</span> help
           </p>
           <ul aria-label="Commands" className="flex flex-col">
-            {commandLinks.map(({ command, href }) => (
+            {commands.map(({ command, href }) => (
               <li key={href}>
                 <Link href={href} className={line}>
                   <span>{command}</span>
-                  <span className="text-faint">{notes[command]}</span>
+                  <span className="text-faint">
+                    {notes[command] ?? "a project"}
+                  </span>
                 </Link>
               </li>
             ))}

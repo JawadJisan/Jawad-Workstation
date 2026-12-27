@@ -1,8 +1,10 @@
 import "server-only";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import type { z } from "zod";
 
+import type { CacheTag } from "@/lib/cache-tags";
 import { fail, type Result } from "@/lib/utils/result";
 import type { OwnerActor, Visitor } from "@/server/services/actor";
 import { record } from "@/server/services/audit";
@@ -20,6 +22,8 @@ type OwnerOptions<Schema extends z.ZodType> = {
   duringSetup?: boolean;
   /** The table it changes. The audit log finds the id in the input or result. */
   entity?: string;
+  /** Public data that is out of date afterwards. */
+  tags?: readonly CacheTag[];
 };
 
 function idOf(value: unknown): string | undefined {
@@ -39,7 +43,7 @@ const UNEXPECTED = fail("UPSTREAM", "Something went wrong. Try again.");
 
 /**
  * Wraps every private Server Action: checks the owner, the step-up and the
- * input, runs one service function and writes the audit log.
+ * input, runs one service function, writes the audit log and expires cache tags.
  */
 export function ownerAction<Schema extends z.ZodType, Data>(
   options: OwnerOptions<Schema>,
@@ -77,6 +81,7 @@ export function ownerAction<Schema extends z.ZodType, Data>(
         options.entity &&
         (idOf(parsed.data) ?? (result.ok ? idOf(result.data) : undefined)),
     });
+    if (result.ok) options.tags?.forEach((tag) => updateTag(tag));
     return result;
   };
 }

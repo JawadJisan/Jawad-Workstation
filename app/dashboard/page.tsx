@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Empty, Panel } from "@/components/dashboard/panel";
+import { ProjectList } from "@/components/dashboard/project-list";
 import { TaskList } from "@/components/dashboard/task-list";
 import { container } from "@/components/ui/layout";
 import { PageIntro } from "@/components/ui/page-intro";
@@ -9,17 +10,17 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { StatTiles } from "@/components/ui/stat-tiles";
 import { pad } from "@/lib/utils/format";
 import { requireOwner } from "@/server/auth/owner";
+import { listAreas } from "@/server/services/areas";
 import { getOverview } from "@/server/services/overview";
-import { listWorkstreams } from "@/server/services/workstreams";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const instant = false;
 
 export default async function DashboardPage() {
   const owner = await requireOwner();
-  const [{ upcoming, counts }, areas] = await Promise.all([
+  const [{ upcoming, staleProjects, counts }, areas] = await Promise.all([
     getOverview(owner),
-    listWorkstreams(owner),
+    listAreas(owner),
   ]);
 
   return (
@@ -30,14 +31,15 @@ export default async function DashboardPage() {
             <SectionLabel name="Dashboard.home" command="status --all" />
           }
           title="Command center"
-          text="What is late, what is due this week, and who wrote to you."
+          text="What is late, what is due this week, what stands still, and who wrote to you."
         />
       </div>
       <StatTiles
-        className="grid-cols-2 gap-4 lg:grid-cols-4"
+        className="grid-cols-2 gap-4 lg:grid-cols-5"
         stats={[
           { label: "OVERDUE", value: pad(counts.overdue), tone: "text" },
           { label: "OPEN_TASKS", value: pad(counts.open), tone: "signal" },
+          { label: "PROJECTS", value: pad(counts.projects), tone: "signal" },
           {
             label: "WORKSTREAMS",
             value: pad(counts.activeWorkstreams),
@@ -63,6 +65,11 @@ export default async function DashboardPage() {
           All tasks
         </Link>
       </Panel>
+      {staleProjects.length ? (
+        <Panel title="STALE_PROJECTS">
+          <ProjectList projects={staleProjects} />
+        </Panel>
+      ) : null}
     </div>
   );
 }

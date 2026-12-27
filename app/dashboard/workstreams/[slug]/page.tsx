@@ -15,9 +15,10 @@ import { SelectField } from "@/components/ui/select-field";
 import { workstreamStatuses } from "@/lib/schemas/work";
 import { decodeParam } from "@/lib/utils/slug";
 import { requireOwner } from "@/server/auth/owner";
+import { listAreas } from "@/server/services/areas";
 import { listNotes } from "@/server/services/notes";
 import { listTaskTree } from "@/server/services/tasks";
-import { getWorkstream, listWorkstreams } from "@/server/services/workstreams";
+import { getWorkstream } from "@/server/services/workstreams";
 
 export const metadata: Metadata = { title: "Workstream" };
 export const instant = false;
@@ -31,11 +32,11 @@ export default async function WorkstreamPage({
     decodeParam((await params).slug),
   );
   if (!workstream) notFound();
-  const { id, name, goal, status } = workstream;
+  const { id, name, goal, status, projects } = workstream;
   const [tasks, notes, areas] = await Promise.all([
-    listTaskTree(owner, id),
+    listTaskTree(owner, { workstreamId: id }),
     listNotes(owner, { workstreamId: id }),
-    listWorkstreams(owner),
+    listAreas(owner),
   ]);
 
   return (
@@ -71,6 +72,27 @@ export default async function WorkstreamPage({
             >
               New note
             </Link>
+          </Panel>
+          <Panel title="PROJECTS">
+            {projects.length ? (
+              <ul className="flex flex-col gap-2">
+                {projects.map((project) => (
+                  <li key={project.id}>
+                    <Link
+                      href={`/dashboard/projects/${project.id}`}
+                      className="text-body-md break-words hover:text-signal"
+                    >
+                      {project.name}
+                    </Link>
+                    <p className="font-mono text-label-sm text-muted">
+                      {project.status}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Projects are linked on their own page.</Empty>
+            )}
           </Panel>
           <Panel title="SETTINGS">
             <ActionForm

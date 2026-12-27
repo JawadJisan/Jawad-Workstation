@@ -138,9 +138,9 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 | `contact` | sendMessage (public, built) | v1 |
 | `auth` | enrol (public), recover (public), verifyStepUp, startTotp★, confirmTotp, rotateBackupCodes★, removePasskey★, revokeSession, signOut, signOutEverywhere (built) | 1 |
 | `tasks` | create, update, setStatus, reschedule, delete (built) | 2 |
-| `workstreams`, `notes` | create, update, archive (built); linkProject comes with projects | 2, 3 |
+| `workstreams`, `notes` | create, update, archive, linkProject, unlinkProject (built) | 2, 3 |
 | `messages` | setStatus (built) | 2 |
-| `projects` | create, update, setVisibility, archive, delete★, addLink, removeLink | 3 |
+| `projects` | create, update, setVisibility, archive, restore, delete★, addLink, removeLink (built) | 3 |
 | `inbox` | accept (new or existing project), ignore | 3 |
 | `integrations` | connect★, disconnect, syncNow | 3, 4 |
 | `profile`, `views`, `documents` | save, delete, reorder, setVisibility | 5 |
@@ -176,7 +176,7 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 2. **Hourly sync:** claim the dirtiest, oldest connection with a lease (`FOR UPDATE SKIP LOCKED`) → fetch only changes since its cursor → save events and the new cursor in one transaction → next, until 50 seconds are used. Failures back off; after 3 the connection shows `ERROR` and one email goes out. Opening the dashboard also syncs, at most every 5 minutes.
 3. **No duplicates:** webhook and sync build the same id, for example `commit:repoId:sha`, so whichever comes second is ignored.
 4. **Inbox:** a new repo appears → Accept creates the project, its link and the integration in one transaction, always private.
-5. **Make a project public:** the action changes `visibility` → `updateTag("projects")` → the public page is rebuilt on the next visit. No deployment.
+5. **Make a project public** (built): needs a summary. The action changes `visibility` → `updateTag("projects")` → the public page is rebuilt on the next visit. No deployment.
 6. **Calendar:** sync with Google's token. On "410 Gone", replace all calendar rows in one transaction. A deadline event can be turned into a task.
 7. **Share link:** 32 random bytes, shown once, only the hash stored → opening checks hash, expiry and revocation → unknown, expired and revoked look the same. Pages are `noindex`, `no-store`, `no-referrer`, and kept out of analytics. One visitor counts once a day, and link-preview bots don't count.
 8. **Document:** upload goes straight to private Blob storage (PDF, PNG or JPEG, 10 MB; real type checked afterwards). Downloads stream through our route, so no file has a public address. Free limit: 1 GB.
@@ -201,10 +201,11 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 |---|---|---|
 | 1 Auth | Sign in with a passkey, step up, recover, see the audit log | Built, plain pages |
 | 2 Deadlines and tasks | Track Master's applications, tasks and notes; read contact messages | Built, plain pages |
-| 3 Projects and GitHub | See repos, commits and deployments; edit public projects without a deploy | Next |
+| 3a Projects | Edit public projects without a deploy; tasks, notes and links per project | Built, plain pages |
+| 3b GitHub | See repos, commits and deployments | |
 | 4 Calendar | See deadlines from Google Calendar | |
 | 5 Profile and share links | Tailored CVs, PDFs, private links per application | |
-| 6 Connected apps and training | Live training runs and app cards | |
+| 6 Connected apps and training | Live training runs and app cards | Next, before 3b |
 | 7 Search and blog studio | Ctrl+K, drafts, views and feedback | |
 | v3 AI | Ask the network, weekly review | |
 
@@ -213,7 +214,7 @@ All use `ownerAction(schema, handler, { stepUp? })`, which checks the owner, val
 - Integration tests run on a real Postgres and browser tests cover the main flow.
 - The guard test passes: it lists every file in `actions/` and `app/api/private/` and proves each one refuses a signed-out caller.
 
-The guard test is `tests/integration/guard.test.ts`. From slice 3 on, the CI build needs its temporary Postgres, because public pages then read from the database.
+The guard test is `tests/integration/guard.test.ts`. Every build needs a database, because the public pages read their projects from it.
 
 ## 11. Data structures and algorithms
 

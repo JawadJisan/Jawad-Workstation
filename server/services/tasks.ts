@@ -68,10 +68,13 @@ export async function countTasks(actor: Actor, view: TaskView) {
   return repository.countTasks(filters[view]());
 }
 
-/** Every task of one workstream, sub-tasks below their parent. */
-export async function listTaskTree(actor: Actor, workstreamId: string) {
+/** Every task of a workstream or project, sub-tasks below their parent. */
+export async function listTaskTree(
+  actor: Actor,
+  area: { workstreamId: string } | { projectId: string },
+) {
   allow(actor, "owner");
-  const tasks = await repository.listTasks({ workstreamId }, LIMIT * 5);
+  const tasks = await repository.listTasks(area, LIMIT * 5);
   const children = Map.groupBy(tasks, (task) => task.parentId);
   return (children.get(null) ?? []).map((task) => ({
     ...task,

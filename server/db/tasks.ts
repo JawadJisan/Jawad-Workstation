@@ -10,6 +10,7 @@ const OPEN = ["TODO", "DOING", "WAITING"] as const;
 
 export type TaskFilter = {
   workstreamId?: string;
+  projectId?: string;
   /** Open, waiting or finished tasks. Without it, all of them. */
   state?: "open" | "waiting" | "finished";
   /** Only with a date before this moment, or this day for whole days. */
@@ -18,19 +19,21 @@ export type TaskFilter = {
 
 const include = {
   parent: { select: { title: true } },
-  workstream: { select: { slug: true, name: true } },
-  project: { select: { name: true } },
+  workstream: { select: { id: true, slug: true, name: true } },
+  project: { select: { id: true, name: true } },
 } satisfies Prisma.TaskInclude;
 
 export type TaskRow = Prisma.TaskGetPayload<{ include: typeof include }>;
 
 function toWhere({
   workstreamId,
+  projectId,
   state,
   dueBefore,
 }: TaskFilter): Prisma.TaskWhereInput {
   return {
     workstreamId,
+    projectId,
     status:
       state === "open"
         ? { in: [...OPEN] }

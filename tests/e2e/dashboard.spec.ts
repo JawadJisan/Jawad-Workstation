@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 
 import AxeBuilder from "@axe-core/playwright";
 import {
@@ -13,6 +13,8 @@ import { AUTH_SECRET, DATABASE } from "./global-setup";
 
 // `pnpm dev` builds each page at its first visit, which can take a while.
 const expect = baseExpect.configure({ timeout: 20_000 });
+
+const BACKUP_CODE = "ABCD-EFGH-IJKL-MNOP";
 
 async function query(sql: string, values: unknown[] = []) {
   const client = new pg.Client(DATABASE);
@@ -53,7 +55,8 @@ test.describe.configure({ mode: "serial", timeout: 120_000 });
 
 test.beforeAll(async () => {
   await query(
-    `TRUNCATE "User", "Totp", "Task", "Note", "Workstream", "ContactMessage" CASCADE`,
+    `TRUNCATE "User", "Totp", "BackupCode", "AuthAttempt", "Task", "Note",
+       "Workstream", "ContactMessage" CASCADE`,
   );
   await query(
     `INSERT INTO "User" ("id", "name", "email", "updatedAt")
@@ -63,6 +66,11 @@ test.beforeAll(async () => {
     `INSERT INTO "Totp" ("id", "encryptedSecret", "confirmedAt")
      VALUES ('totp', 'not-used', now())`,
   );
+  await query(`INSERT INTO "BackupCode" ("id", "codeHash") VALUES ('b', $1)`, [
+    createHash("sha256").update(BACKUP_CODE.replaceAll("-", "")).digest("hex"),
+  ]);
+  // UniConnect comes with the migrations. Everything else is from an old run.
+  await query(`DELETE FROM "Project" WHERE "slug" <> 'uniconnect'`);
 });
 
 const press = (scope: Page | Locator, name: string) =>
@@ -73,9 +81,7 @@ async function expectAccessible(page: Page) {
 }
 
 test("track a deadline from a workstream to done", async ({ page }) => {
-  await page.goto("/dashboard/tasks");
-  await page.getByRole("link", { name: "Create one first." }).click();
-
+  await page.goto("/dashboard/workstreams");
   await page.getByLabel("NAME").fill("থিসিস");
   await page.getByLabel("GOAL").fill("Finish the MSc");
   await press(page, "./create_workstream");
@@ -180,9 +186,92 @@ test("read a message and mark it as spam", async ({ page }) => {
   await expect(page.getByText("FROM: Ada")).toBeVisible();
 });
 
+test("publish a project, take it back and delete it", async ({ page }) => {
+  await page.goto("/dashboard/projects");
+  await page.getByRole("link", { name: "./new_project" }).click();
+  await page.getByLabel("NAME").fill("স্মার্ট Farm");
+  await page.getByLabel("STACK").fill("Python, , PyTorch, Python");
+  await expectAccessible(page);
+  await press(page, "./create_project");
+  await expect(page).toHaveURL(/\/dashboard\/projects\/c\w+$/);
+  const address = page.url();
+  const publicPage = `/projects/${encodeURIComponent("স্মার্ট-farm")}`;
+  expect((await page.request.get(publicPage)).status()).toBe(404);
+
+  // Nothing goes online without a summary.
+  await press(page, "publish");
+  await expect(
+    page.getByText("A public project needs a summary."),
+  ).toBeVisible();
+  await page.getByLabel("SUMMARY").fill("Finds sick plants in photos.");
+  await press(page, "./save_project");
+  await expect(page.getByText("Saved.")).toBeVisible();
+
+  await page.getByLabel("ADDRESS").fill("https://github.com/example/farm");
+  await press(page, "./add_link");
+  await expect(
+    page.getByRole("link", { name: "github.com/example/farm" }),
+  ).toBeVisible();
+  const newTask = page.locator("form", { hasText: "./add_task" });
+  await newTask.getByLabel("TITLE").fill("Collect photos");
+  await press(newTask, "./add_task");
+  await expect(
+    page.getByRole("button", { name: "done: Collect photos" }),
+  ).toBeVisible();
+  await expectAccessible(page);
+
+  await press(page, "publish");
+  await expect(
+    page.getByRole("button", { name: "make private", exact: true }),
+  ).toBeVisible();
+  await page.goto("/projects");
+  await page.getByRole("link", { name: "স্মার্ট Farm" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "স্মার্ট Farm",
+  );
+  await expect(page.getByText("Python • PyTorch").first()).toBeVisible();
+  await expect(page.getByText("Collect photos")).toHaveCount(0);
+  await expectAccessible(page);
+
+  await page.goto(address);
+  await press(page, "archive and make private");
+  await expect(
+    page.getByRole("button", { name: "restore", exact: true }),
+  ).toBeVisible();
+  expect((await page.request.get(publicPage)).status()).toBe(404);
+  expect(await (await page.request.get("/projects")).text()).not.toContain(
+    "Finds sick plants",
+  );
+
+  // Deleting needs a code, and never takes tasks along.
+  await press(page, "delete for good");
+  await page.getByLabel("CODE").fill(BACKUP_CODE);
+  await press(page, "./verify");
+  await expect(page.getByText("Move or delete its tasks first.")).toBeVisible();
+  await page.getByText("edit Collect photos").click();
+  await page
+    .getByRole("button", {
+      name: "delete for good, with sub-tasks: Collect photos",
+    })
+    .click();
+  await expect(page.getByText("No tasks yet.")).toBeVisible();
+  await press(page, "delete for good");
+  await expect(page).toHaveURL(/view=archived$/);
+  await expect(page.getByText("No projects here.")).toBeVisible();
+});
+
 test("nothing is wider than a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ["", "/tasks", "/workstreams", "/notes", "/messages"]) {
+  for (const path of [
+    "",
+    "/tasks",
+    "/projects",
+    "/projects/new",
+    "/projects/uniconnect",
+    "/workstreams",
+    "/notes",
+    "/messages",
+  ]) {
     await page.goto(`/dashboard${path}`);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
