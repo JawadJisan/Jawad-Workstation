@@ -54,3 +54,6 @@ next-env.d.ts
 /.impeccable/questions
 /.impeccable/review
 /.impeccable/mocks
+
+# Claude Code: personal settings for this machine (which skills and plugins are off)
+/.claude/settings.local.json
