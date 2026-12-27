@@ -8,15 +8,17 @@ import { NetworkButton } from "@/components/shell/network-button";
 import { buttonStyles } from "@/components/ui/button";
 import { SplitCard } from "@/components/ui/split-card";
 import { posts } from "@/content/posts";
-import { projects } from "@/content/projects";
+import { NO_SUMMARY } from "@/content/projects";
 import { contactDetails, known, site } from "@/content/site";
+import { listPublicProjects } from "@/server/services/public-projects";
 
 const section =
   "border-t border-line/50 bg-base/85 px-4 py-16 md:px-6 md:py-28";
 const split = "grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-12";
 const heading = "wake font-display text-display text-balance";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const projects = await listPublicProjects();
   const details = contactDetails.filter(({ value }) => known(value));
 
   return (
@@ -75,11 +77,11 @@ export default function HomePage() {
                 key={project.slug}
                 title={project.name}
                 href={`/projects/${project.slug}`}
-                note={known(project.updated) ?? project.status}
-                action="Open the case study"
+                note={project.status}
+                action="Open the project"
                 className="md:col-span-3 md:min-h-80"
               >
-                <CardText>{known(project.summary) ?? "Case study"}</CardText>
+                <CardText>{project.summary || NO_SUMMARY}</CardText>
               </SplitCard>
             ))}
             <SplitCard

@@ -22,17 +22,9 @@ export const postFrontmatter = z.strictObject({
   ...generated,
 });
 
-export const projectFrontmatter = z.strictObject({
-  name: z.string().min(1),
-  tag: z.string().min(1),
-  status: z.string().min(1),
-  summary: z.string().min(1),
-  updated: z.string().min(1),
-  role: z.string().min(1),
-  stack: z.array(z.string().min(1)).min(1),
-  repo: z.url().optional(),
-  live: z.url().optional(),
-  draft: z.boolean().default(false),
+/** The facts of a project live in the database, see server/db/projects.ts. */
+export const caseStudyFrontmatter = z.strictObject({
+  draft: z.boolean(),
   ...generated,
 });
 

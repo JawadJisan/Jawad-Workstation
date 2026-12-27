@@ -11,8 +11,8 @@ import { PageIntro } from "@/components/ui/page-intro";
 import { SectionLabel } from "@/components/ui/section-label";
 import { formatTime } from "@/lib/utils/format";
 import { requireOwner } from "@/server/auth/owner";
+import { listAreas } from "@/server/services/areas";
 import { getNote } from "@/server/services/notes";
-import { listWorkstreams } from "@/server/services/workstreams";
 
 export const metadata: Metadata = { title: "Note" };
 export const instant = false;
@@ -23,17 +23,8 @@ export default async function NotePage({
   const owner = await requireOwner();
   const note = await getNote(owner, (await params).id);
   if (!note) notFound();
-  const { id, version, title, body, projectId, workstreamId } = note;
-
-  const [current, archived] = await Promise.all([
-    listWorkstreams(owner),
-    listWorkstreams(owner, { archived: true }),
-  ]);
-  // An archived workstream is offered only to the note that belongs to it.
-  const areas = [
-    ...current,
-    ...archived.filter((area) => area.id === workstreamId),
-  ];
+  const { id, version, title, body, workstream, project } = note;
+  const areas = await listAreas(owner);
 
   return (
     <div className={`${container} flex flex-col gap-8`}>
@@ -64,8 +55,7 @@ export default async function NotePage({
         <Panel title="EDITOR">
           <NoteEditor
             key={id}
-            note={{ id, version, title, body, projectId }}
-            workstreamId={workstreamId ?? ""}
+            note={{ id, version, title, body, workstream, project }}
             areas={areas}
           />
         </Panel>

@@ -17,6 +17,17 @@ export const messageStatuses = [
   "ARCHIVED",
 ] as const;
 
+export const projectTypes = [
+  "APP",
+  "TOOL",
+  "LIBRARY",
+  "RESEARCH",
+  "CLIENT",
+] as const;
+export const projectStatuses = ["IDEA", "ACTIVE", "PAUSED", "SHIPPED"] as const;
+export const visibilities = ["PRIVATE", "PUBLIC"] as const;
+export const linkKinds = ["REPO", "LIVE", "DOCS", "DESIGN", "VIDEO"] as const;
+
 export type TaskStatus = (typeof taskStatuses)[number];
 export type MessageStatus = (typeof messageStatuses)[number];
 
@@ -90,3 +101,62 @@ export const messageStatusInput = z.object({
   id,
   status: z.enum(messageStatuses),
 });
+
+/** "React, Next.js, React" becomes ["React", "Next.js"]. */
+const list = (what: string) =>
+  z
+    .string()
+    .max(1000, `Use fewer ${what}.`)
+    .transform((text) => [
+      ...new Set(
+        text
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean),
+      ),
+    ])
+    .pipe(
+      z
+        .array(z.string().max(40, "Use 40 characters or fewer for each."))
+        .max(20, `Use 20 ${what} or fewer.`),
+    );
+
+const project = {
+  name: line("name", 80),
+  type: z.enum(projectTypes),
+  status: z.enum(projectStatuses),
+  summary: z.string().trim().max(500, "Use 500 characters or fewer."),
+  role: z
+    .string()
+    .trim()
+    .max(120, "Use 120 characters or fewer.")
+    .transform((value) => value || null),
+  stack: list("tools"),
+  tags: list("tags"),
+  staleAfterDays: z.coerce
+    .number("Enter a number of days.")
+    .int("Enter whole days.")
+    .min(1, "Use 1 day or more.")
+    .max(365, "Use 365 days or fewer."),
+};
+export const createProjectInput = z.object(project);
+export const updateProjectInput = z.object({ id, ...project });
+export const visibilityInput = z.object({
+  id,
+  visibility: z.enum(visibilities),
+});
+
+/** `id` is the project in both. */
+export const addLinkInput = z.object({
+  id,
+  kind: z.enum(linkKinds),
+  url: z
+    .url({ protocol: /^https$/, error: "Enter an address with https://." })
+    .max(500, "This address is too long."),
+  label: z
+    .string()
+    .trim()
+    .max(60, "Use 60 characters or fewer.")
+    .transform((value) => value || null),
+});
+export const projectWorkstreamInput = z.object({ id, workstreamId: id });

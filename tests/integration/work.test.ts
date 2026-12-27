@@ -127,6 +127,7 @@ describe("tasks", () => {
       overdue: 2,
       newMessages: 0,
       activeWorkstreams: 2,
+      projects: 0,
     });
   });
 
@@ -163,7 +164,9 @@ describe("tasks", () => {
       parentId: parent,
       workstreamId: masters,
     });
-    expect((await listTaskTree(owner, thesis))[0]).toMatchObject({
+    expect(
+      (await listTaskTree(owner, { workstreamId: thesis }))[0],
+    ).toMatchObject({
       title: "parent",
       children: [{ title: "child" }],
     });
@@ -173,12 +176,16 @@ describe("tasks", () => {
 
     const changes = { ...taskInput({ title: "moved" }), workstreamId: masters };
     await updateTask(owner, { ...changes, id: parent });
-    expect(await listTaskTree(owner, thesis)).toEqual([]);
-    expect((await listTaskTree(owner, masters))[0].children).toHaveLength(1);
+    expect(await listTaskTree(owner, { workstreamId: thesis })).toEqual([]);
+    expect(
+      (await listTaskTree(owner, { workstreamId: masters }))[0].children,
+    ).toHaveLength(1);
 
     // Changing the sub-task can't pull it out of that area.
     await updateTask(owner, { ...changes, id: child, workstreamId: thesis });
-    expect((await listTaskTree(owner, masters))[0].children).toHaveLength(1);
+    expect(
+      (await listTaskTree(owner, { workstreamId: masters }))[0].children,
+    ).toHaveLength(1);
 
     await deleteTask(owner, { id: parent });
     expect(await db().task.count()).toBe(0);
@@ -315,7 +322,7 @@ it("every service refuses anyone but the owner", async () => {
   const visitor = { kind: "system" } as Actor;
   const calls = [
     () => listTasks(visitor, "open"),
-    () => listTaskTree(visitor, thesis),
+    () => listTaskTree(visitor, { workstreamId: thesis }),
     () => createTask(visitor, taskInput({})),
     () => deleteTask(visitor, { id: "x" }),
     () => setTaskStatus(visitor, { id: "x", status: "DONE" }),

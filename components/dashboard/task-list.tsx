@@ -10,19 +10,18 @@ import {
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { taskPriorities, taskStatuses } from "@/lib/schemas/work";
+import { areaOptions, type Areas } from "@/lib/utils/areas";
 import { formatDue, fromDue, isPast } from "@/lib/utils/dates";
 import type { TaskRow } from "@/server/services/tasks";
 
 import { ActionButton } from "./action-button";
 import { ActionForm } from "./action-form";
 
-type Area = { id: string; name: string };
-
 const asOptions = (values: readonly string[]) =>
   values.map((value) => ({ value, label: value }));
 
 /** The fields shared by adding and changing a task. */
-function TaskFields({ task, areas }: { task?: TaskRow; areas?: Area[] }) {
+function TaskFields({ task, areas }: { task?: TaskRow; areas?: Areas }) {
   const due = task && fromDue(task);
   return (
     <>
@@ -54,26 +53,36 @@ function TaskFields({ task, areas }: { task?: TaskRow; areas?: Area[] }) {
           defaultValue={task?.priority ?? "NORMAL"}
         />
         {areas ? (
-          <SelectField
-            label="WORKSTREAM"
-            name="workstreamId"
-            options={areas.map(({ id, name }) => ({ value: id, label: name }))}
-            defaultValue={task?.workstreamId ?? undefined}
-          />
+          <>
+            <SelectField
+              label="WORKSTREAM"
+              name="workstreamId"
+              options={areaOptions(areas.workstreams, task?.workstream)}
+              defaultValue={task?.workstreamId ?? ""}
+            />
+            <SelectField
+              label="PROJECT"
+              name="projectId"
+              options={areaOptions(areas.projects, task?.project)}
+              defaultValue={task?.projectId ?? ""}
+            />
+          </>
         ) : null}
       </div>
     </>
   );
 }
 
-/** Adds a task to a chosen workstream, or to the one or the parent given. */
+/** Adds a task to a chosen area, or to the area or the parent given. */
 export function NewTask({
   areas,
   workstreamId,
+  projectId,
   parentId,
 }: {
-  areas?: Area[];
+  areas?: Areas;
   workstreamId?: string;
+  projectId?: string;
   parentId?: string;
 }) {
   return (
@@ -81,6 +90,7 @@ export function NewTask({
       action={createTask}
       values={{
         ...(workstreamId && { workstreamId }),
+        ...(projectId && { projectId }),
         ...(parentId && { parentId }),
       }}
       submit={parentId ? "./add_sub_task" : "./add_task"}
@@ -101,24 +111,16 @@ export function TaskItem({
   children,
 }: {
   task: TaskRow;
-  areas: Area[];
+  areas: Areas;
   /** Its sub-tasks. */
   children?: ReactNode;
 }) {
   const open = isOpen(task);
   const late = open && isPast(task);
-  const area = task.workstream?.name ?? task.project?.name;
-  const { id, projectId, workstreamId, parentId } = task;
+  const { id, parentId, workstream, project } = task;
   const deleteLabel = parentId
     ? "delete for good"
     : "delete for good, with sub-tasks";
-  // The area of an archived workstream has to stay selectable.
-  const choices =
-    task.workstream &&
-    workstreamId &&
-    !areas.some((choice) => choice.id === workstreamId)
-      ? [...areas, { id: workstreamId, name: task.workstream.name }]
-      : areas;
 
   return (
     <li className="flex flex-col gap-2 border-line/40 pb-2 not-last:border-b">
@@ -140,16 +142,22 @@ export function TaskItem({
             {task.priority === "NORMAL" ? null : (
               <span>{task.priority} PRIORITY</span>
             )}
-            {task.workstream ? (
+            {workstream ? (
               <Link
-                href={`/dashboard/workstreams/${task.workstream.slug}`}
+                href={`/dashboard/workstreams/${workstream.slug}`}
                 className="hover:text-signal"
               >
-                {area}
+                {workstream.name}
               </Link>
-            ) : (
-              <span>{area}</span>
-            )}
+            ) : null}
+            {project ? (
+              <Link
+                href={`/dashboard/projects/${project.id}`}
+                className="hover:text-signal"
+              >
+                {project.name}
+              </Link>
+            ) : null}
             {task.parent ? <span>in: {task.parent.title}</span> : null}
           </p>
         </div>
@@ -168,12 +176,8 @@ export function TaskItem({
           edit<span className="sr-only"> {task.title}</span>
         </summary>
         <div className="flex flex-col gap-6 border-l border-line py-4 pl-4">
-          <ActionForm
-            action={updateTask}
-            values={{ id, projectId, ...(parentId && { workstreamId }) }}
-            submit="./save_task"
-          >
-            <TaskFields task={task} areas={parentId ? undefined : choices} />
+          <ActionForm action={updateTask} values={{ id }} submit="./save_task">
+            <TaskFields task={task} areas={parentId ? undefined : areas} />
           </ActionForm>
           <ActionForm
             action={setTaskStatus}
@@ -210,7 +214,7 @@ export function TaskList({
   areas,
 }: {
   tasks: (TaskRow & { children?: TaskRow[] })[];
-  areas: Area[];
+  areas: Areas;
 }) {
   return (
     <ul className="flex flex-col gap-2">

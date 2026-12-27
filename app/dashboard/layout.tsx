@@ -15,6 +15,7 @@ export const instant = false;
 const links = [
   { label: "~/dashboard", href: "/dashboard" },
   { label: "~/tasks", href: "/dashboard/tasks" },
+  { label: "~/projects", href: "/dashboard/projects" },
   { label: "~/workstreams", href: "/dashboard/workstreams" },
   { label: "~/notes", href: "/dashboard/notes" },
   { label: "~/messages", href: "/dashboard/messages" },

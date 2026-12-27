@@ -9,9 +9,10 @@ import { PageIntro } from "@/components/ui/page-intro";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Window } from "@/components/ui/window";
 import { degree, type Milestone, milestones } from "@/content/profile";
-import { projects } from "@/content/projects";
+import { NO_SUMMARY } from "@/content/projects";
 import { site, TODO } from "@/content/site";
 import { toolGroups } from "@/content/tools";
+import { listPublicProjects } from "@/server/services/public-projects";
 
 export const metadata: Metadata = {
   title: "CV",
@@ -21,7 +22,9 @@ export const metadata: Metadata = {
 const work = milestones.filter((item) => item.kind === "work");
 const study = [...milestones.filter((item) => item.kind === "study"), degree];
 
-export default function CvPage() {
+export default async function CvPage() {
+  const projects = await listPublicProjects();
+
   return (
     <>
       <section className="border-b border-line">
@@ -84,7 +87,7 @@ export default function CvPage() {
                     </span>
                   </div>
                   <p className="text-body-md text-pretty text-muted">
-                    {project.summary}
+                    {project.summary || NO_SUMMARY}
                   </p>
                 </Card>
               ))}

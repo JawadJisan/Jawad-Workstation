@@ -50,7 +50,6 @@ export const pageSections: Readonly<
 export const commandLinks = [
   { command: "whoami", href: "/about" },
   { command: "ls projects", href: "/projects" },
-  { command: "cat uniconnect", href: "/projects/uniconnect" },
   { command: "train", href: "/training-log" },
   { command: "ls blog", href: "/blog" },
   { command: "cv", href: "/cv" },

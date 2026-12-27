@@ -4,10 +4,12 @@ import type { z } from "zod";
 
 import type {
   createWorkstreamInput,
+  projectWorkstreamInput,
   updateWorkstreamInput,
 } from "@/lib/schemas/work";
 import { fail, type Result } from "@/lib/utils/result";
 import { slugify } from "@/lib/utils/slug";
+import { areaExists } from "@/server/db/tasks";
 import * as repository from "@/server/db/workstreams";
 
 import { type Actor, allow } from "./actor";
@@ -48,4 +50,27 @@ export async function updateWorkstream(
   return (await repository.updateWorkstream(id, data))
     ? { ok: true, data: null }
     : fail("NOT_FOUND", "This workstream no longer exists.");
+}
+
+/** `id` is the project. Linking twice changes nothing. */
+export async function linkProject(
+  actor: Actor,
+  { id, workstreamId }: z.output<typeof projectWorkstreamInput>,
+): Promise<Result<null>> {
+  allow(actor, "owner");
+  if (!(await areaExists({ projectId: id, workstreamId }))) {
+    return fail("NOT_FOUND", "That workstream or project is gone.");
+  }
+  await repository.linkProject(id, workstreamId);
+  return { ok: true, data: null };
+}
+
+/** The tasks and notes keep both. */
+export async function unlinkProject(
+  actor: Actor,
+  { id, workstreamId }: z.output<typeof projectWorkstreamInput>,
+): Promise<Result<null>> {
+  allow(actor, "owner");
+  await repository.unlinkProject(id, workstreamId);
+  return { ok: true, data: null };
 }

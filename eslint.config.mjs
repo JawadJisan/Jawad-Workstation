@@ -36,6 +36,11 @@ const auth = {
   message: "Only pages, actions and route handlers check who is signed in.",
 };
 
+const framework = {
+  group: ["react", "react-dom", "next", "next/*"],
+  message: "Services know nothing about HTTP or React.",
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -57,15 +62,15 @@ const eslintConfig = defineConfig([
       prismaClient,
     ],
   ),
+  layer(["server/services/**/*.ts"], [prismaClient, auth, framework]),
+  // The cached public reads. This entry replaces the one above for them.
   layer(
-    ["server/services/**/*.ts"],
+    ["server/services/public-*.ts"],
     [
       prismaClient,
       auth,
-      {
-        group: ["react", "react-dom", "next", "next/*"],
-        message: "Services know nothing about HTTP or React.",
-      },
+      // Without "next" itself: nothing below a blocked name can be allowed.
+      { ...framework, group: ["react", "react-dom", "next/*", "!next/cache"] },
     ],
   ),
   layer(

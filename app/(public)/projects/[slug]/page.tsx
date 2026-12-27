@@ -11,7 +11,13 @@ import { columns, container } from "@/components/ui/layout";
 import { PageIntro } from "@/components/ui/page-intro";
 import { StatTiles } from "@/components/ui/stat-tiles";
 import { Tag } from "@/components/ui/tag";
-import { projects } from "@/content/projects";
+import { caseStudies, NO_SUMMARY } from "@/content/projects";
+import { NO_ENTRIES } from "@/content/site";
+import { decodeParam } from "@/lib/utils/slug";
+import {
+  getPublicProject,
+  listPublicProjects,
+} from "@/server/services/public-projects";
 
 type Props = PageProps<"/projects/[slug]">;
 
@@ -19,24 +25,29 @@ type Props = PageProps<"/projects/[slug]">;
 // first. The pages are static files, which keeps navigation quick anyway.
 export const instant = false;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const projects = await listPublicProjects();
+  // The build needs at least one entry. This one leads to the 404 page.
+  if (projects.length === 0) return [{ slug: NO_ENTRIES }];
   return projects.map(({ slug }) => ({ slug }));
 }
 
 async function findProject(params: Props["params"]) {
-  const { slug } = await params;
-  return projects.find((project) => project.slug === slug) ?? notFound();
+  const slug = decodeParam((await params).slug);
+  return (await getPublicProject(slug)) ?? notFound();
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await findProject(params);
-  return { title: project.name, description: project.summary };
+  return { title: project.name, description: project.summary || undefined };
 }
 
 export default async function ProjectPage({ params }: Props) {
   const project = await findProject(params);
-  const { Content, repo, live } = project;
+  const caseStudy = caseStudies.find(({ slug }) => slug === project.slug);
   const stack = project.stack.join(" • ");
+  const linksByKind = [...Map.groupBy(project.links, ({ kind }) => kind)];
+  const repo = project.links.find(({ kind }) => kind === "REPO")?.url;
 
   return (
     <>
@@ -61,20 +72,31 @@ export default async function ProjectPage({ params }: Props) {
             eyebrow={
               <div className="flex flex-wrap items-center gap-2 font-mono text-label-sm text-muted">
                 <Tag tone="solid">{project.status}</Tag>
-                <Tag tone="neuron">{project.tag}</Tag>
+                <Tag tone="neuron">{project.type}</Tag>
                 <span>UPDATED: {project.updated}</span>
               </div>
             }
             title={project.name}
-            text={project.summary}
+            text={project.summary || NO_SUMMARY}
           />
           <StatTiles
             className="grid-cols-1 gap-4 pt-2 sm:grid-cols-3"
             stats={[
-              { label: "ROLE", value: project.role, tone: "signal" },
-              { label: "STACK", value: stack, tone: "neuron" },
-              { label: "LIVE", value: live ? "yes" : "not yet", tone: "text" },
-            ]}
+              {
+                label: "ROLE",
+                value: project.role ?? "",
+                tone: "signal" as const,
+              },
+              { label: "STACK", value: stack, tone: "neuron" as const },
+              {
+                label: "LIVE",
+                value: project.links.some(({ kind }) => kind === "LIVE")
+                  ? "yes"
+                  : "not yet",
+                tone: "text" as const,
+              },
+              // An empty fact is left out.
+            ].filter(({ value }) => value)}
           />
         </div>
       </section>
@@ -82,24 +104,38 @@ export default async function ProjectPage({ params }: Props) {
       <section className="bg-surface-dim/90">
         <div className={columns}>
           <article className="flex min-w-0 flex-col gap-4 lg:col-span-8">
-            <Content />
+            {caseStudy ? (
+              <caseStudy.Content />
+            ) : (
+              <p className="text-body-lg text-pretty text-muted">
+                There is no case study for this project yet.
+              </p>
+            )}
           </article>
           <ArticleSidebar
             title="README.md // OUTLINE"
-            status={`${project.outline.length} SECTIONS`}
-            outline={project.outline}
+            status={`${caseStudy?.outline.length ?? 0} SECTIONS`}
+            outline={caseStudy?.outline ?? []}
             rows={[
-              { label: "STACK", value: stack },
-              {
-                label: "REPO",
-                value: repo ? <ExternalLink href={repo} /> : "not linked yet",
-                tone: "neuron",
-              },
-              {
-                label: "LIVE",
-                value: live ? <ExternalLink href={live} /> : "not linked yet",
-                tone: "neuron",
-              },
+              ...(stack ? [{ label: "STACK", value: stack }] : []),
+              ...linksByKind.map(([kind, links]) => ({
+                label: kind,
+                value: (
+                  <span className="flex flex-col gap-1">
+                    {links.map(({ url, label }) => (
+                      <a
+                        key={url}
+                        href={url}
+                        className="break-all underline-offset-4 hover:underline"
+                      >
+                        {label ?? url.replace(/^https:\/\//, "")}
+                      </a>
+                    ))}
+                  </span>
+                ),
+                tone: "neuron" as const,
+              })),
+              { label: "UPDATED", value: project.updated },
             ]}
             footer={
               <Link href="/projects" className={buttonStyles("primary", "sm")}>
@@ -110,13 +146,5 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </section>
     </>
-  );
-}
-
-function ExternalLink({ href }: { href: string }) {
-  return (
-    <a href={href} className="underline-offset-4 hover:underline">
-      {href.replace(/^https?:\/\//, "")}
-    </a>
   );
 }

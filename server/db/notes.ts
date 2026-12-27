@@ -17,16 +17,18 @@ const escapeLike = (text: string) => text.replace(/[\\%_]/g, "\\$&");
 export function listNotes(options: {
   search?: string;
   workstreamId?: string;
+  projectId?: string;
   archived?: boolean;
   limit: number;
 }) {
-  const { search, workstreamId, archived = false, limit } = options;
+  const { search, workstreamId, projectId, archived = false, limit } = options;
   const contains = {
     contains: search && escapeLike(search),
     mode: "insensitive",
   } as const;
   const where: Prisma.NoteWhereInput = {
     workstreamId,
+    projectId,
     archivedAt: archived ? { not: null } : null,
     OR: search ? [{ title: contains }, { body: contains }] : undefined,
   };
@@ -36,15 +38,21 @@ export function listNotes(options: {
       id: true,
       title: true,
       updatedAt: true,
-      workstream: { select: { slug: true, name: true } },
+      workstream: { select: { name: true } },
+      project: { select: { name: true } },
     },
     orderBy: { updatedAt: "desc" },
     take: limit,
   });
 }
 
-export function findNote(id: string): Promise<Note | null> {
-  return db().note.findUnique({ where: { id } });
+/** With the names of its areas, which may be archived. */
+export function findNote(id: string) {
+  const area = { select: { id: true, name: true } } as const;
+  return db().note.findUnique({
+    where: { id },
+    include: { workstream: area, project: area },
+  });
 }
 
 export function createNote(data: NoteData): Promise<Note> {

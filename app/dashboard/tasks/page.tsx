@@ -8,8 +8,8 @@ import { container } from "@/components/ui/layout";
 import { PageIntro } from "@/components/ui/page-intro";
 import { SectionLabel } from "@/components/ui/section-label";
 import { requireOwner } from "@/server/auth/owner";
+import { listAreas } from "@/server/services/areas";
 import { listTasks, taskViews } from "@/server/services/tasks";
-import { listWorkstreams } from "@/server/services/workstreams";
 
 export const metadata: Metadata = { title: "Tasks" };
 export const instant = false;
@@ -22,7 +22,7 @@ export default async function TasksPage({
   const view = taskViews.find((name) => name === asked) ?? "open";
   const [tasks, areas] = await Promise.all([
     listTasks(owner, view),
-    listWorkstreams(owner),
+    listAreas(owner),
   ]);
 
   return (
@@ -33,7 +33,7 @@ export default async function TasksPage({
             <SectionLabel name="Tasks.list" command={`todo --${view}`} />
           }
           title="Tasks"
-          text="One list across all workstreams, the nearest date first."
+          text="One list across all workstreams and projects, the nearest date first."
         />
         <ViewLinks
           label="Task views"
@@ -54,17 +54,25 @@ export default async function TasksPage({
           )}
         </Panel>
         <Panel title="NEW_TASK">
-          {areas.length ? (
+          {areas.workstreams.length || areas.projects.length ? (
             <NewTask areas={areas} />
           ) : (
             <Empty>
-              A task needs a workstream.{" "}
+              A task needs a{" "}
               <Link
                 href="/dashboard/workstreams"
                 className="text-signal underline"
               >
-                Create one first.
+                workstream
+              </Link>{" "}
+              or a{" "}
+              <Link
+                href="/dashboard/projects/new"
+                className="text-signal underline"
+              >
+                project
               </Link>
+              .
             </Empty>
           )}
         </Panel>
