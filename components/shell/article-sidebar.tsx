@@ -27,7 +27,7 @@ export function ArticleSidebar({
         <div className="flex flex-col gap-4 p-4 md:p-6">
           {outline.length > 0 ? (
             <nav
-              aria-label="On this page"
+              aria-label="Outline"
               className="border-b border-line pb-4 font-mono text-label-md"
             >
               <ol className="flex flex-col gap-1">

@@ -70,6 +70,39 @@ export function Note({
   );
 }
 
+/** A picture from `public/`, with its caption as the content. */
+export function Figure({
+  src,
+  alt,
+  width,
+  height,
+  children,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  children: ReactNode;
+}) {
+  return (
+    <figure className="flex flex-col gap-2">
+      {/* The files are WebP in the right size, see portrait-figure.tsx. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        className="h-auto w-full rounded-md border border-line"
+      />
+      <figcaption className="font-mono text-label-sm text-muted [&_p]:text-label-sm">
+        {children}
+      </figcaption>
+    </figure>
+  );
+}
+
 function Glow() {
   return (
     <>

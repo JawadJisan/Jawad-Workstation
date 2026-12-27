@@ -2,7 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-import { Callout, Note, Notes, Stages } from "@/components/mdx/blocks";
+import { Callout, Figure, Note, Notes, Stages } from "@/components/mdx/blocks";
 import { CodeWindow } from "@/components/mdx/code-window";
 
 type HeadingProps = ComponentProps<"h2"> & { "data-number"?: string };
@@ -67,6 +67,7 @@ const components: MDXComponents = {
   ),
   pre: CodeWindow,
   Callout,
+  Figure,
   Notes,
   Note,
   Stages,
